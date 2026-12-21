@@ -256,7 +256,7 @@ export const HourlyForecastSection: React.FC<HourlyForecastSectionProps> = ({
           <div className="grid-2" style={{ gap: 22, marginBottom: 22 }}>
             <div className="card">
               <h3 style={{ margin: '0 0 12px', fontSize: '1.05rem', color: 'var(--text-primary)' }}>
-                Hourly Model Comparison (8 Backtest Windows)
+                Hourly Model Comparison (8 Windows · 1,209 of 1,344 hours scored)
               </h3>
               <div className="table-wrap" style={{ marginBottom: 14 }}>
                 <table className="data-table">
@@ -283,8 +283,12 @@ export const HourlyForecastSection: React.FC<HourlyForecastSectionProps> = ({
               <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
                 <strong style={{ color: 'var(--text-primary)' }}>What changed vs daily:</strong>{' '}
                 Hour-of-week features capture 24h + 168h seasonality at once, replacing slow/unstable
-                168-step ETS/SARIMA. WAPE replaces MAPE because <strong>352 zero-count hours</strong>{' '}
-                make MAPE undefined, and a 6-bike miss at 3 AM (34%) dwarfs a 58-bike miss at 5 PM (24%).
+                168-step ETS/SARIMA. Outage and spring-forward hours are excluded from training
+                targets and scores, and <strong>lags skip holidays and Thanksgiving week</strong>.
+                WAPE is <strong>20.0%</strong> hourly vs <strong>14.5%</strong> daily ensemble;
+                hourly intervals (by hour of day) cover <strong>76% / 90%</strong> vs 80% / 95%
+                targets. WAPE replaces MAPE because <strong>352 zero-count hours</strong> make MAPE
+                undefined, and a 6-bike miss at 3 AM (34%) dwarfs a 58-bike miss at 5 PM (24%).
               </p>
             </div>
 
@@ -340,11 +344,11 @@ export const HourlyForecastSection: React.FC<HourlyForecastSectionProps> = ({
           <div className="callout callout-yellow" style={{ marginBottom: 14 }}>
             <AlertCircle size={19} className="callout-icon" style={{ color: '#000000' }} />
             <div>
-              <strong>Which weekly total is official?</strong> The daily ensemble achieves lower
-              daily-level MAE in backtesting (<strong>436</strong> vs <strong>459</strong> for summed
-              hourly forecasts). Therefore, <strong>12,528 remains the official weekly forecast</strong>;
-              the hourly forecast communicates within-day shape and rush-hour timing, not a replacement
-              headline number.
+              <strong>Which weekly total is official?</strong> Across <strong>49 fully scored days</strong>,
+              the daily ensemble achieves lower daily-level MAE in backtesting (<strong>436</strong>{' '}
+              vs <strong>459</strong> for summed hourly forecasts). Therefore,{' '}
+              <strong>12,528 remains the official weekly forecast</strong>; the hourly forecast
+              communicates within-day shape and rush-hour timing, not a replacement headline number.
             </div>
           </div>
 
