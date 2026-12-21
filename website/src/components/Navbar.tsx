@@ -50,10 +50,10 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
     <header className="navbar">
       <div className="container navbar-inner">
         <a href="#hero" className="brand">
-          <span className="brand-mark" aria-hidden="true">K</span>
+          <span className="brand-mark" aria-hidden="true">FJ</span>
           <span className="brand-text">
             <span className="brand-title">Fremont Bridge Study</span>
-            <span className="brand-sub">Kovai.co Campus Drive</span>
+            <span className="brand-sub">by Faiz Jamal</span>
           </span>
         </a>
 

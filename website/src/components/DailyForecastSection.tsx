@@ -512,11 +512,20 @@ export const DailyForecastSection: React.FC<DailyForecastSectionProps> = ({
 
           <div className="callout callout-blue" style={{ marginBottom: 24 }}>
             <div>
-              <strong>Why not &ldquo;same week 2025 × 1.22&rdquo; (16,513)?</strong> The +22% compares
-              2026 against Jan–Nov 2025, mostly <em>before</em> the counter change, whereas Dec 2025
-              already includes the jump — and late Nov 2026 ran <strong>9% below</strong> 2025
-              (19–22 Nov). Last year&apos;s level with no growth (<strong>13,535</strong>) sits inside
-              our summed 80% band (<strong>9,344 – 15,699</strong>); 16,513 sits above it.
+              <strong>Is the forecast too low?</strong> Possibly. The same weekdays last year (Tue 2
+              – Mon 8 Dec 2025) had <strong>12,695 crossings</strong>, so our{' '}
+              <strong>12,528</strong> is roughly flat (<strong>−1%</strong>). Recent growth is{' '}
+              <strong>+12%</strong> (19–22 Nov vs the same weekdays in 2025) to{' '}
+              <strong>+22%</strong> (Jan–Nov), which would imply{' '}
+              <strong>14,200–15,500</strong>. Likely causes: ETS has no holiday input, so
+              Thanksgiving week and a weak <strong>Mon 30 Nov (1,777, 36% below a normal Monday)</strong>{' '}
+              pulled its level down (ETS 1,689/day vs SARIMAX 1,890); and part of measured growth may
+              be the 2025 counter change, not riders. That growth scenario sits inside the summed
+              upper 80% bound (<strong>15,699</strong>).{' '}
+              <em>
+                Note: summing daily bounds is not a true weekly interval — it assumes all seven days
+                miss in the same direction.
+              </em>
             </div>
           </div>
 
@@ -529,10 +538,12 @@ export const DailyForecastSection: React.FC<DailyForecastSectionProps> = ({
                   Honest Uncertainty: December Intervals Are Wide — and Slightly Under-Cover
                 </h3>
                 <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                  Empirical log-scale error quantiles from the <strong>21 historical December days</strong>{' '}
-                  (3 post-Thanksgiving weeks, 2023–2025): 80% ≈ <strong>forecast × 0.75 to × 1.25</strong>,
-                  95% ≈ <strong>forecast × 0.53 to × 1.47</strong>. Because 21 days is a thin sample,
-                  true uncertainty is likely even wider.
+                  Empirical log-scale error quantiles from the three{' '}
+                  <strong>weeks after Thanksgiving 2023–25</strong> (&ldquo;December bands&rdquo;: 18
+                  December days + 3 late-November days in 2023 = <strong>21 days</strong>): 80% ≈{' '}
+                  <strong>forecast × 0.75 to × 1.25</strong>, 95% ≈{' '}
+                  <strong>forecast × 0.53 to × 1.47</strong>. Because 21 days is a thin sample, true
+                  uncertainty is likely even wider.
                 </p>
               </div>
             </div>

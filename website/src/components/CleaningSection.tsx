@@ -73,7 +73,7 @@ const MISSING_CASES = [
     summary:
       '133 consecutive zero hours (71 in daytime, Nov 13 00:00 → Nov 18 12:00) plus 2 half-working edge hours (Nov 12 23:00 with 2 vs typical 42; Nov 18 13:00 with 28 vs typical 135).',
     why:
-      'A bridge carrying ~3,000 bikes/day does not see zero weekday morning commuters. Leaving zeros in place would understate November 2026 by 21% (61,840 reported vs 78,290 filled) and poison lag-7 and lag-14 inputs right before the Dec 1–7 forecast. Every other zero run in the dataset is 1–5 overnight hours and remains a true zero.',
+      'A bridge carrying ~3,000 bikes/day does not see zero weekday morning commuters. Leaving zeros in place would understate November 2026 by 21% (61,870 reported vs 78,290 filled) and poison lag-7 and lag-14 inputs right before the Dec 1–7 forecast. Every other zero run in the dataset is 1–5 overnight hours and remains a true zero.',
     note: 'All 6 outage days (Nov 13–18, 2026) are excluded from backtest scoring so models are never graded against our own imputed guesses.',
   },
   {
@@ -84,7 +84,7 @@ const MISSING_CASES = [
     summary:
       'Compared each hour against the median and MAD of the same weekday and hour across ±4 weeks.',
     why:
-      'Median/MAD resists being dragged by the extreme values being detected. Holidays account for the sharpest drops (only ~17% of flagged hours); the rest likely reflect weather (rainy summer days or sunny late-winter days). These are real rider behavior, so they are kept—and holidays become explicit model features.',
+      'Median/MAD resists being dragged by the extreme values being detected. 17% fall on holidays; most of the rest look like weather (unconfirmed — rainy summer days or sunny late-winter days). These are real rider behavior, so they are kept—and holidays become explicit model features.',
     note: 'Total = East + West holds on every single row with 0 mismatches.',
   },
 ];
@@ -145,7 +145,7 @@ export const CleaningSection: React.FC<CleaningSectionProps> = ({ cleaning, onOp
                 <h3 className="chart-claim">
                   {viewMode === 'after'
                     ? 'Causal fill puts Nov 13–18 outage weekdays at 3,439/day (+11% vs counted Nov weekdays)'
-                    : 'Leaving the Nov 13–18 outage as zeros understates November by 21% (61,840 vs 78,290)'}
+                    : 'Leaving the Nov 13–18 outage as zeros understates November by 21% (61,870 vs 78,290)'}
                 </h3>
                 <p className="chart-context">
                   Daily totals from Oct 1 to Nov 30, 2026. Toggle raw reported vs causally imputed values
@@ -295,7 +295,7 @@ export const CleaningSection: React.FC<CleaningSectionProps> = ({ cleaning, onOp
                     {cleaning.nov2026.filledTotal.toLocaleString()}
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                    +16,450 crossings recovered
+                    +16,420 crossings recovered
                   </div>
                 </div>
               </div>
@@ -351,7 +351,7 @@ export const CleaningSection: React.FC<CleaningSectionProps> = ({ cleaning, onOp
             <ShieldCheck size={18} className="callout-icon" style={{ color: 'var(--text-primary)' }} />
             <div>
               <strong>Action (counter owner):</strong> Alert when a daytime hour reads zero for more
-              than 3 hours in a row (the Nov 2026 outage went unnoticed for 5.5 days), and publish a
+              than 3 hours in a row (the Nov 2026 outage lasted 5.5 days), and publish a
               log of sensor changes and recalibrations.
             </div>
           </div>

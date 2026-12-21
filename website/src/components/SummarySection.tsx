@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, CheckCircle2 } from 'lucide-react';
+import { ArrowUp, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Reveal } from './Reveal';
 
 const TAKEAWAYS = [
@@ -7,8 +7,23 @@ const TAKEAWAYS = [
   'Yearly seasonality (July 2.7× December) and unequal holiday drops (Christmas −93%, Thanksgiving −71%) require seasonal and graded holiday features.',
   'Data quality and measurement changes are first-order issues: a hidden 135-hour zero outage understated November by 21%, and a mid-2025 counter shift complicates YoY growth claims.',
   'Both ETS (MAE 498, −27%) and the post-hoc ETS + SARIMAX ensemble (MAE 443, −35%) significantly beat lag 7 (685)—while SARIMAX dominates inside holiday weeks.',
-  'Forecast uncertainty must be communicated honestly: December 80%/95% intervals span ±25% / ±47% and still slightly under-cover on only 21 December days.',
+  'Forecast uncertainty must be communicated honestly: December 80%/95% intervals span ±25% / ±47% and still slightly under-cover on only 21 post-Thanksgiving days (18 Dec + 3 late Nov 2023).',
   'Hourly forecasting adds valuable rush-hour detail (20.0% WAPE, peak 373 at 8 AM Wed Dec 2), while 12,528 remains the official weekly total (daily MAE 436 vs 459).',
+];
+
+const LINKS = [
+  {
+    label: 'GitHub Repo',
+    href: 'https://github.com/FaizJamal06/Faiz-future-kovai-co-intern',
+  },
+  {
+    label: 'LinkedIn',
+    href: 'https://linkedin.com/in/faizjamal06',
+  },
+  {
+    label: 'faizdev.vercel.app',
+    href: 'https://faizdev.vercel.app',
+  },
 ];
 
 export const SummarySection: React.FC = () => {
@@ -68,20 +83,43 @@ export const SummarySection: React.FC = () => {
               paddingTop: 22,
               borderTop: '1px solid var(--border)',
               display: 'flex',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
+              flexDirection: 'column',
               gap: 12,
-              fontSize: '0.82rem',
+              fontSize: '0.84rem',
               color: 'var(--text-muted)',
             }}
           >
-            <div>
-              <strong>Kovai.co Data Science Campus Drive</strong> · Source: Seattle Open Data — Fremont
-              Bridge Bicycle Counter (snapshot Dec 21, 2026; window Jan 1, 2023 – Nov 30, 2026).
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                Submission by Faiz Jamal for the Kovai.co Data Science Campus Drive
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+                {LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      color: 'var(--text-primary)',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                      borderBottom: '2px solid #FCA92B',
+                      paddingBottom: 1,
+                    }}
+                  >
+                    {link.label} <ExternalLink size={12} />
+                  </a>
+                ))}
+              </div>
             </div>
-            <div>
-              Metrics derived read-only from existing reports, CSVs &amp; 12 original figures · Built in{' '}
-              <code>/website/</code>.
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              Source: Seattle Open Data — &ldquo;Fremont Bridge - Combined Bicycle and Scooter
+              Counter&rdquo; (65db-xm6k; snapshot Dec 21, 2026; analysis window Jan 1, 2023 – Nov 30,
+              2026). Independent candidate submission — not an official Kovai.co webpage.
             </div>
           </footer>
         </Reveal>

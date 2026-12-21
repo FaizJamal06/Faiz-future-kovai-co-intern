@@ -171,8 +171,8 @@ Coverage is checked by leaving one window out (intervals built without that wind
 - *Limitation:* the day-level resampling ignores correlation within a week (the same weather spell), so the intervals are, if anything, too narrow.
 
 **D35. The counter changed in 2025, so sidewalk analyses use data before 1 Jul 2025 only, and 2026 growth is reported with a caveat.**
-- *Finding:* the West share of Total fell from 63% to 29% overnight on 1 Jul 2025, with no jump in Total. Around Dec 2025 YoY growth stepped from
-  +10% to +26% while the night share (22:00–05:59) rose from 4.2% to 7.1%. The dataset is titled "Combined Bicycle and Scooter Counter", but its
+- *Finding:* the West share of Total fell from 63% to 29% overnight on 1 Jul 2025, with no jump in Total. The night share (22:00–05:59) rose from
+  4.2% to 7.1% from ~23 Oct 2025, and around mid-Dec 2025 YoY growth stepped from +10% to +26%. The dataset is titled "Fremont Bridge - Combined Bicycle and Scooter Counter", but its
   description mentions only bicycles.
 - *Consequence:* the earlier insight 5 ("West carries 63% at 8 AM vs 55% at 5 PM") mixed two regimes and was wrong. Before the change the West
   sidewalk carried 65% of weekday traffic, 64% at 8 AM and 74% at 5 PM. The forecast uses Total *as currently measured*.

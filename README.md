@@ -1,6 +1,6 @@
 # Fremont Bridge bicycle counts: insights and 7-day forecast
 
-Kovai.co Data Science Intern task. Hourly bicycle counts from the Seattle Fremont Bridge sidewalks counter,
+**Interactive case study website:** <!-- Replace with deployed Vercel URL once live --> [`website/`](website/) · Kovai.co Data Science Intern task by Faiz Jamal. Hourly bicycle counts from the Seattle Fremont Bridge sidewalks counter,
 analysed for 1 Jan 2023 → 30 Nov 2026.
 
 | Deliverable | Where |
@@ -34,8 +34,8 @@ Requires Python 3.12 (tested on Windows). From the repository root:
 
 ```bash
 pip install -r requirements.txt
-python -m nbconvert --to notebook --execute --inplace notebooks/01_eda_and_cleaning.ipynb                                   # ~30 s
-python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/02_forecast.ipynb   # ~4 min
+python -m nbconvert --to notebook --execute --inplace notebooks/01_eda_and_cleaning.ipynb                                   # ~1 min
+python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/02_forecast.ipynb   # ~5 min
 python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/03_hourly_forecast.ipynb   # ~80 s
 ```
 
@@ -47,7 +47,7 @@ python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.time
 
 ## Data source
 
-Seattle Open Data, "Fremont Bridge Bicycle Counter":
+Seattle Open Data, "Fremont Bridge - Combined Bicycle and Scooter Counter" (65db-xm6k):
 <https://cos-data.seattle.gov/api/views/65db-xm6k/rows.csv?accessType=DOWNLOAD>.
 To use a fresh download instead of the snapshot, save it as `data/fremont.csv`. Results may differ slightly, because the city updates the data.
 
@@ -84,11 +84,12 @@ All numbers come from `notebooks/02_forecast.ipynb` (backtest) and `notebooks/01
 | **December (21 days) → December weeks (used)** | 71% | 86% |
 | Oct–Nov only → December weeks | 52% | 71% |
 
+"December" = the three weeks after Thanksgiving 2023–25 (21 days: 18 in December, 3 in late Nov 2023).
 December bands: forecast × [0.75, 1.25] (80%), × [0.53, 1.47] (95%). All-days bands: × [0.69, 1.21] (80%), × [0.54, 1.30] (95%).
 
 **A4. Counter changes** ([figure](reports/figures/10_measurement_check.png)):
-- West share of Total fell from 63% to 29% on 1 Jul 2025, with no jump in Total.
-- Night share (22:00–05:59) rose from 4.2% to 7.1% (break around late Oct 2025).
+- West share of Total fell from 63% to 29% on 1 Jul 2025 (Jul–Dec 2025 average; 42% in 2026), with no jump in Total.
+- Night share (22:00–05:59) rose from 4.2% to 7.1% (break around 23 Oct 2025).
 - YoY growth stepped from +10% to +26% (break around mid-Dec 2025).
 
 **A5. Charts not embedded in the reports:**

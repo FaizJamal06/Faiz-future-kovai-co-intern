@@ -10,7 +10,7 @@ import {
   Tooltip,
   LabelList,
 } from 'recharts';
-import { ClipboardCheck, AlertCircle, Image as ImageIcon, CheckCircle2, Info } from 'lucide-react';
+import { ClipboardCheck, Image as ImageIcon, CheckCircle2, Info } from 'lucide-react';
 import type { BacktestRow, FigureInfo } from '../types';
 import { Reveal } from './Reveal';
 
@@ -162,7 +162,7 @@ export const BacktestSection: React.FC<BacktestSectionProps> = ({ backtest, onOp
                       filename: '08_backtest_comparison.png',
                       title: 'Backtest MAE Comparison (Original Report Figure)',
                       caption:
-                        'Original report chart comparing 8 Oct–Nov 2026 windows and post-Thanksgiving 2023–25. Note: Ensemble exact MAE is 442.54 bikes/day (displayed as 443 in task2_forecast.md and 442 in the static chart label).',
+                        'Original report chart comparing 8 Oct–Nov 2026 windows and post-Thanksgiving 2023–25 (Ensemble pooled MAE 443 vs lag-7 baseline 685 bikes/day).',
                     })
                   }
                 >
@@ -440,14 +440,6 @@ export const BacktestSection: React.FC<BacktestSectionProps> = ({ backtest, onOp
                 </div>
               </div>
             )}
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'var(--text-dim)' }}>
-            <AlertCircle size={14} />
-            <span>
-              Precision note: Ensemble exact pooled MAE on the 8 windows is 442.54 bikes/day (reported as
-              443 in <code>task2_forecast.md</code>; static PNG label shows 442).
-            </span>
           </div>
         </Reveal>
       </div>

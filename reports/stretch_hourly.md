@@ -14,7 +14,7 @@ Same 8 backtest windows, Total only, outage hours not scored (1,209 of 1,344 hou
 * **Two seasonalities:** a daily commute shape (24 h) inside a weekly cycle (168 h). The hour-of-week feature captures both at once.
 * **ETS/SARIMA dropped:** a 168-step seasonal ARIMA/ETS is slow, unstable and holds only one season, so I used a feature model (gradient boosting) instead.
 * **Noisier data:** a single hour swings with a shower or a group ride. WAPE is 20% for the hourly model vs 14.5% for the daily ensemble, and the hourly intervals (by hour of day) cover 76% / 90% against 80% / 95% targets.
-* **Cleaning matters more:** the 135-hour outage and the 4 spring-forward hours would otherwise be learned as real zeros and gaps. They are excluded from training targets and scores, and lags skip holiday weeks.
+* **Cleaning matters more:** the 135-hour outage and the 4 spring-forward hours would otherwise be learned as real zeros and gaps. They are excluded from training targets and scores, and lags skip holidays and Thanksgiving week.
 * **MAPE is unusable:** at 3 AM the model misses by 6 bikes, which is 34% of a 19-bike hour. At 5 PM it misses by 58 bikes, only 24%. The data has 352 zero hours where MAPE is undefined. WAPE (Σ|error| / Σactual) weights hours by traffic instead.
 
 **Consistency with the daily forecast.** The hourly forecasts sum to 13,376 for the week, **+6.8%** vs the daily ensemble (+16% to +26% Tue–Thu, −7% to −15% Sat–Mon). At daily level the daily ensemble stays more accurate (436 vs 459), so **12,528 remains the official forecast**. The hourly forecast is for the shape of the day (peak 373 bikes at 8 AM on Wed 2 Dec).

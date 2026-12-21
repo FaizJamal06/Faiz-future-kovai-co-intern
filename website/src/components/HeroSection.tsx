@@ -43,8 +43,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ recentDaily, forecastD
         <div className="hero-grid">
           <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-              <span className="badge badge-yellow">Kovai.co Campus Drive</span>
-              <span className="badge badge-neutral">Data Science Case Study · Seattle, WA</span>
+              <span className="badge badge-yellow">by Faiz Jamal</span>
+              <span className="badge badge-neutral">Campus Drive Submission · Seattle, WA</span>
             </div>
 
             <h1 className="hero-title">
@@ -82,8 +82,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ recentDaily, forecastD
                 <div className="hero-meta-val">Dec 1–7, 2026</div>
               </div>
               <div>
-                <div className="hero-meta-label">Project</div>
-                <div className="hero-meta-val">Intern Recruitment Task</div>
+                <div className="hero-meta-label">Submission</div>
+                <div className="hero-meta-val">Campus Drive · by Faiz Jamal</div>
               </div>
             </div>
           </div>
@@ -103,7 +103,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ recentDaily, forecastD
 
             <div style={{ width: '100%', height: 225 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={previewData} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
+                <AreaChart data={previewData} margin={{ top: 10, right: 8, left: -4, bottom: 0 }}>
                   <defs>
                     <linearGradient id="heroActualGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#3B7FE9" stopOpacity={0.22} />
@@ -125,7 +125,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ recentDaily, forecastD
                     tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
-                    domain={[0, 4400]}
+                    domain={[0, 4000]}
+                    ticks={[0, 1000, 2000, 3000, 4000]}
+                    tickFormatter={(v: number) => v.toLocaleString()}
                   />
                   <ReferenceLine
                     x="11-30"

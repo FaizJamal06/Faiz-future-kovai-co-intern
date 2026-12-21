@@ -12,13 +12,13 @@ const LIMITATIONS = [
     num: '01',
     title: 'No weather data available',
     impact:
-      'Rain and temperature are the largest unmodeled error source. Even a strong calendar model misses normal winter days by ~25%—a single wet day can fall 40–50% below forecast.',
+      'Rain and temperature are the largest unmodeled error source. In the backtest, single non-holiday days landed 42–49% below forecast (likely weather, unconfirmed); normal winter days swing ~25%.',
   },
   {
     num: '02',
     title: 'Possible 2025 counter measurement change',
     impact:
-      'West sidewalk share dropped 63% → 29% overnight on Jul 1, 2025, and night share rose 4.2% → 7.1%. Year-over-year growth (+22.2% in 2026) cannot be attributed purely to new bicycle riders.',
+      'West sidewalk share dropped 63% → 29% overnight on Jul 1, 2025 (Jul–Dec 2025 avg; 42% in 2026), and night share rose 4.2% → 7.1% from ~23 Oct 2025. Year-over-year growth (+22.2% in 2026) cannot be attributed purely to new bicycle riders.',
   },
   {
     num: '03',
@@ -34,9 +34,9 @@ const LIMITATIONS = [
   },
   {
     num: '05',
-    title: 'Prediction intervals rely on only 21 December days',
+    title: 'Prediction intervals rely on only 21 post-Thanksgiving days',
     impact:
-      'Leave-one-window-out coverage reached 71% / 86% vs nominal 80% / 95% targets. Extreme tail events are poorly pinned down by 21 days, so actual December uncertainty is likely wider.',
+      'Built from 18 December days + 3 late-November days in 2023. Leave-one-window-out coverage reached 71% / 86% vs nominal 80% / 95% targets; actual winter uncertainty is likely wider.',
   },
   {
     num: '06',

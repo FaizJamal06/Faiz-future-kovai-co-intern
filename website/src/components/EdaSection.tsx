@@ -138,9 +138,11 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                     Weekdays carry 1.6× weekend traffic, peaking at 8 AM (384/h) and 5 PM (436/h)
                   </h3>
                   <p className="chart-context">
-                    Tuesday averages 3,540 crossings/day vs Sunday&apos;s 1,937. In Nov–Feb the 5 PM
-                    peak (<strong>271/h</strong>) is as large as 8 AM (<strong>278/h</strong>) but
-                    falls <strong>after sunset</strong>. Holidays and imputed hours excluded.
+                    The average weekday carries 1.6× the average weekend day; 5 PM (436/h) is the
+                    biggest hour of the average weekday. In Nov–Feb 8 AM is slightly bigger (
+                    <strong>278/h</strong> vs <strong>271/h</strong> at 5 PM), and in Dec–Jan the
+                    evening peak falls <strong>after dark</strong> (general knowledge, not from the
+                    data). Holidays and imputed hours excluded.
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -356,7 +358,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                   </h3>
                   <p className="chart-context">
                     {seasonView === 'monthly'
-                      ? 'Complete years only (2023–2025) so 2026 (which lacks December and is higher overall) does not distort seasonal ratios. Traffic declines steadily after September.'
+                      ? 'Complete years only (2023–2025) so 2026 (which lacks December and is higher overall) does not distort seasonal ratios. Traffic declines steadily from August.'
                       : 'Daily totals (every 2nd day plotted for clarity, all imputed outage days retained) overlaid with the 28-day centered moving average across Jan 2023 – Nov 2026.'}
                   </p>
                 </div>
@@ -491,11 +493,13 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                   <strong style={{ color: 'var(--text-primary)' }}>Critical Measurement Caveat — Do NOT read all of +22.2% as proven bike growth:</strong>
                   <br />
                   The West sidewalk&apos;s share of Total dropped from <strong>63% to 29% overnight on July 1, 2025</strong>{' '}
-                  without a jump in Total. Around late Oct 2025, night-time share (22:00–05:59) rose from{' '}
-                  <strong>4.2% to 7.1%</strong>, and around mid-Dec 2025, YoY growth stepped from +10% to +26%.
-                  The city dataset is titled <em>&ldquo;Combined Bicycle and Scooter Counter&rdquo;</em> while its
-                  description mentions only bicycles. A measurement change (such as scooter counting) is
-                  plausible, <strong>but unconfirmed</strong>.
+                  (29% is the Jul–Dec 2025 average; <strong>42% in 2026</strong>) without a jump in
+                  Total. Night-time share (22:00–05:59) rose from <strong>4.2% to 7.1%</strong> from{' '}
+                  <strong>~23 Oct 2025</strong>, and around mid-Dec 2025 YoY growth stepped from +10%
+                  to +26%. The dataset is titled{' '}
+                  <em>&ldquo;Fremont Bridge - Combined Bicycle and Scooter Counter&rdquo;</em>{' '}
+                  (65db-xm6k) while its description mentions only bicycles. A measurement change (such
+                  as scooter counting) is plausible, <strong>but unconfirmed</strong>.
                 </div>
               </div>
 
@@ -530,7 +534,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                         onOpenFigure({
                           filename: '10_measurement_check.png',
                           title: 'Counter Change Diagnostic (West Share & Night Share)',
-                          caption: 'Shows the abrupt 1 Jul 2025 drop in West sidewalk share (63% → 29%) and late-2025 rise in night share (4.2% → 7.1%).',
+                          caption: 'Shows the 1 Jul 2025 drop in West share (63% → 29% Jul–Dec 2025 avg; 42% in 2026) and night share rise (4.2% → 7.1% from ~23 Oct 2025).',
                         })
                       }
                     >
@@ -584,7 +588,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                 <div className="grid-2" style={{ gap: 22 }}>
                   <div>
                     <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
-                      West sidewalk share fell 63% → 29% overnight (Jul 1, 2025)
+                      West sidewalk share fell 63% → 29% Jul–Dec 2025 avg (42% in 2026)
                     </div>
                     <div style={{ width: '100%', height: 220 }}>
                       <ResponsiveContainer width="100%" height="100%">
@@ -616,7 +620,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
 
                   <div>
                     <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
-                      Night-time share (22:00–05:59) climbed from 4.2% → 7.1%
+                      Night-time share (22:00–05:59) climbed 4.2% → 7.1% from ~23 Oct 2025
                     </div>
                     <div style={{ width: '100%', height: 220 }}>
                       <ResponsiveContainer width="100%" height="100%">
@@ -624,7 +628,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
                           <XAxis dataKey="month" tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} tickLine={false} axisLine={{ stroke: 'var(--border)' }} interval={9} />
                           <YAxis tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} tickLine={false} axisLine={false} domain={[0, 10]} tickFormatter={(v) => `${v}%`} />
-                          <ReferenceLine x="2025-07" stroke="var(--accent-orange)" strokeDasharray="4 4" />
+                          <ReferenceLine x="2025-10" stroke="var(--accent-orange)" strokeDasharray="4 4" />
                           <Tooltip
                             content={({ active, payload }) => {
                               if (!active || !payload?.length) return null;
@@ -650,8 +654,8 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                 <div className="callout callout-yellow" style={{ marginTop: 18, fontSize: '0.88rem' }}>
                   <div>
                     <strong>Action (transport team):</strong> Confirm with the counter&apos;s maintainer
-                    what changed in Jul and Dec 2025 (e.g. scooters now counted) before quoting 2026
-                    growth in funding cases.
+                    what changed between Jul and Dec 2025 (e.g. scooters now counted) before quoting
+                    2026 growth in funding cases.
                   </div>
                 </div>
               </div>
@@ -919,7 +923,8 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
               <div className="callout callout-yellow" style={{ marginTop: 18, fontSize: '0.88rem' }}>
                 <div>
                   <strong>Action (transport team):</strong> Record rain and temperature alongside the
-                  counter, and plan winter staffing and forecasts with a ±25% margin. (Residual
+                  counter, and plan winter staffing with the forecast&apos;s 80% band (forecast ×
+                  0.75 to × 1.25, e.g. 1,590–2,671 on Tue 1 Dec), not the point forecast. (Residual
                   variation is an upper bound including events and noise, not a direct weather
                   measurement.)
                 </div>
