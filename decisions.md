@@ -109,3 +109,52 @@ Numbers refer to the analysis window 1 Jan 2023 00:00 → 30 Nov 2026 23:00 (34,
 - *Result:* typical miss 25% in Dec–Jan vs 5% in Jul–Aug. This implies wide forecast intervals for 1–7 Dec.
 
 **D21. Hourly profiles exclude holidays and imputed hours. The East/West comparison uses counted hours only (see D13).**
+
+## Forecast (Step 4)
+
+**D22. Holiday flags split into major (median dip ≥ 30%, insight 6) and minor; plus a `tg_week` flag for the other Thanksgiving-week days.**
+- *Why:* one on/off flag would treat Columbus Day (−3%) like Christmas (−93%). `tg_week` goes beyond the brief: the Monday/Tuesday before and the
+  weekend after Thanksgiving also dip (Mon 23 / Tue 24 Nov 2026 were 13–30% low), and without the flag SARIMAX would carry those lows into December.
+- *Caveat:* the major/minor split was measured on all data, including the 2026 backtest period, which is a slight look-ahead. Thanksgiving, Black Friday and
+  Christmas would be "major" in any single year, so the effect is negligible.
+
+**D23. Holiday-aware naive: if the lag-7 day is a holiday or in Thanksgiving week (Mon–Sun), step back another week (lag 14, 21, …).**
+
+**D24. Gradient boosting uses holiday-adjusted lags (same skip rule) and a 28-day mean ending 7 days back that ignores holiday/Thanksgiving-week days.**
+- *Why:* otherwise lag_7 for Thu 3 Dec would be Thanksgiving's 765. Every feature is ≥ 7 days old, so one model forecasts all 7 horizons
+  directly without leakage.
+
+**D25. ETS, SARIMAX and gradient boosting model log1p(counts).**
+- *Why:* weekly and holiday effects are multiplicative (a % of traffic, not a fixed number of bikes), and the log keeps forecasts positive.
+  The back-transformed forecast is roughly the median outcome, which is what MAE rewards.
+
+**D26. ETS = level + additive weekly seasonality on the log scale, no trend, no holidays.** It is the simplest adaptive model. A 7-day trend would mostly chase noise.
+
+**D27. SARIMAX order chosen by AIC on data before the first backtest window: (1,0,2)(0,1,1)7.** AIC uses training data only, so the choice does
+not peek at the backtest. Seasonal differencing (D = 1) handles the weekly pattern and slow level changes such as 2026's growth.
+
+**D28. Gradient-boosting hyperparameters fixed in advance (300 trees, learning rate 0.05, 15 leaves, ≥ 20 samples per leaf), not tuned.**
+- *Why:* with only 8 windows, tuning on the backtest would overfit it.
+
+**D29. Backtest scoring: errors pooled over scored days (each day counts once), imputed days excluded. MAE is the primary metric.**
+Model selection = lowest MAE on the 8 main windows, cross-checked on the post-Thanksgiving windows.
+- *Why MAE:* it is in bikes (easy to explain) and not dominated by one extreme day. RMSE and MAPE are reported alongside.
+
+**D30. Supplementary backtest: the week after Thanksgiving (Tue–Mon) in 2023, 2024 and 2025 (beyond the brief).**
+- *Why:* the 8 Oct–Nov windows never test the actual situation we forecast (the first week after Thanksgiving, in December). The lag-7 trap
+  only bites there, and December days are much more volatile (insight 7).
+
+**D31. Prediction intervals: empirical quantiles of log-scale backtest errors, pooled over horizons and all 11 windows (71 days).
+Coverage is checked by leaving one window out (intervals built without that window's own errors).**
+- *Why log scale:* it gives a % band, so a busy day gets a wider band in bikes than a quiet day.
+- *Why include the December windows:* intervals built from Oct–Nov errors alone would cover only 48% (80% band) and 71% (95% band) of December days.
+
+**D32. Final model = average of ETS and SARIMAX, chosen after seeing the backtest (agreed, stated openly in the report).**
+- *Why:* the pre-agreed rule picked ETS (MAE 484), but the models disagreed on the December level and ETS ignores holidays. The average scores
+  MAE 441 (−33% vs lag 7) on the 8 windows and 336 (−48%) on the post-Thanksgiving weeks, with bias of only +36 bikes/day.
+- *Cost:* because it was selected after scoring, its backtest error is somewhat optimistic.
+- *Scope:* it is weak in weeks that contain a holiday (Thanksgiving-week MAPE 62%, because ETS has no holiday input). For such weeks SARIMAX alone is better.
+
+**D33. Final intervals use December errors only (21 days from the three post-Thanksgiving weeks); the all-days bands (71 days) are shown alongside (agreed).**
+- *Why:* December days are more volatile. Leave-one-window-out coverage on December weeks: 71% / 86% with December bands vs 52% / 76% with Oct–Nov-only bands.
+- *Cost:* 21 days is thin, so the 95% band is set by the most extreme one or two days, and the bands still under-cover (71% for a nominal 80%). The report says so.
