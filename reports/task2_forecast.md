@@ -79,6 +79,7 @@
 * **Counter changes in 2025** (Task 1): the models forecast the counter's Total *as it now measures*. If December's measurement differs again, the forecast inherits that.
 * **Small evaluation:** 8 + 3 windows, an ensemble chosen post hoc, December bands from 21 days. → Backtest more Decembers (data back to 2012 exists outside the brief's window).
 * **Holidays:** only 3–4 examples each. → Switch models by week type: SARIMAX for holiday weeks, the ensemble otherwise.
-* **Hourly model** (lag 168, hour × weekday) for staffing and maintenance planning: not done (optional stretch).
+
+*Stretch: an hourly 168-hour forecast for the same week is in [`stretch_hourly.md`](stretch_hourly.md).*
 
 *Reproduce: `notebooks/02_forecast.ipynb` after notebook 01. Table: `reports/forecast_1_7_dec_2026.csv`. Decisions: `decisions.md`.*

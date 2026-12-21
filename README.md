@@ -8,6 +8,7 @@ analysed for 1 Jan 2023 → 30 Nov 2026.
 | **Task 1:** data quality (incl. a 2025 counter change), missing-value treatment, 6 insights | [`reports/task1_insights.md`](reports/task1_insights.md) |
 | **Task 2:** forecast of daily crossings for 1–7 Dec 2026 vs a seasonal naive baseline | [`reports/task2_forecast.md`](reports/task2_forecast.md) |
 | Forecast table (with 80%/95% intervals) | [`reports/forecast_1_7_dec_2026.csv`](reports/forecast_1_7_dec_2026.csv) |
+| Stretch: hourly forecast (168 hours) | [`reports/stretch_hourly.md`](reports/stretch_hourly.md) · [`reports/forecast_hourly_1_7_dec_2026.csv`](reports/forecast_hourly_1_7_dec_2026.csv) |
 | Every cleaning/modelling decision and why | [`decisions.md`](decisions.md) |
 
 **Headline:** 12,528 crossings forecast for 1–7 Dec 2026 (1,790/day). In an 8-week rolling backtest ETS beats the lag-7 baseline
@@ -21,9 +22,10 @@ data/fremont.csv                      raw snapshot downloaded 21 Dec 2026 (commi
 data/processed/                       cleaned hourly/daily data + backtest forecasts (generated, not committed)
 notebooks/01_eda_and_cleaning.ipynb   data quality, imputation, EDA charts (Task 1)
 notebooks/02_forecast.ipynb           5 models + ensemble, rolling-origin backtest, intervals, final forecast (Task 2)
+notebooks/03_hourly_forecast.ipynb    stretch: hourly baselines + gradient boosting, backtest, intervals by hour
 src/fremont.py                        shared helpers: loading, holiday calendar, same-weekday/hour statistics
-reports/                              the two reports, forecast CSV, figures/
-decisions.md                          decision log (D1–D37)
+reports/                              the two task reports + stretch_hourly.md, forecast CSVs, figures/
+decisions.md                          decision log (D1–D41)
 ```
 
 ## How to reproduce
@@ -34,10 +36,11 @@ Requires Python 3.12 (tested on Windows). From the repository root:
 pip install -r requirements.txt
 python -m nbconvert --to notebook --execute --inplace notebooks/01_eda_and_cleaning.ipynb                                   # ~30 s
 python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/02_forecast.ipynb   # ~4 min
+python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 notebooks/03_hourly_forecast.ipynb   # ~80 s
 ```
 
-* Run the notebooks **in order**: 01 writes `data/processed/` (cleaned data), which 02 reads.
-* Both notebooks regenerate every figure in `reports/figures/`. Notebook 02 also rewrites `reports/forecast_1_7_dec_2026.csv`.
+* Run the notebooks **in order**: 01 writes `data/processed/` (cleaned data), which 02 reads; 03 reads both 01's data and 02's backtest.
+* The notebooks regenerate every figure in `reports/figures/`. Notebook 02 also rewrites `reports/forecast_1_7_dec_2026.csv`; notebook 03 rewrites `reports/forecast_hourly_1_7_dec_2026.csv`.
 * Results are deterministic: a full re-run from an empty `data/processed/` reproduces the forecast table exactly.
 * You can also open the notebooks in Jupyter and choose *Run All*.
 * If `jupyter`/`nbconvert` on your PATH belongs to a different Python than the one you installed the requirements into, call it as `python -m nbconvert` (as above).

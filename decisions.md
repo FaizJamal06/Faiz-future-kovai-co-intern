@@ -180,3 +180,22 @@ Coverage is checked by leaving one window out (intervals built without that wind
 **D36. One seasonality measure in the reports: July vs December monthly means (2.7×).** The 28-day max/min ratio (3.3×) was dropped to avoid two numbers for one idea.
 
 **D37. Reports trimmed to ≤ 2 pages (at most 2 tables and 2 embedded charts each). Detail moved to the README appendix and the notebooks.**
+
+## Stretch: hourly forecast (notebook 03)
+
+**D38. Hourly model = gradient boosting on hour-of-week features, not ETS/SARIMA.**
+- *Why:* the weekly season is 168 hours long, on top of a 24-hour daily one. A seasonal ARIMA/ETS with m = 168 is slow and unstable to fit and models only one season. A tree model with hour, weekday and hour-of-week (0–167) features handles both.
+- *No leakage:* every value-based feature (lags, rolling means) is at least 168 hours old, so one model forecasts all 168 hours directly.
+- *Alternative rejected:* recursive hour-by-hour forecasting (errors compound over 168 steps).
+
+**D39. Imputed hours are not used as training targets or scored; lags skip holiday and Thanksgiving-week hours.**
+- *Why:* at hourly level the 135-hour outage fill is a guess for every single hour. Training on it would teach the model our imputation rule.
+  The model's lag features step back another week when last week's hour was a holiday, so Thanksgiving does not leak into the next week's forecast.
+- *Baseline rule:* the holiday-aware baseline skips only Thanksgiving week (uses lag 336), as specified. It came out slightly *worse* than plain lag 168 (+2%), because two weeks back is a staler level. We report it as is.
+
+**D40. Hourly metrics: MAE and WAPE; MAPE shown only to explain why it fails.**
+- *Why:* MAPE weights a 6-bike miss at 3 AM (34%) above a 58-bike miss at 5 PM (24%), and the data has 352 zero-count hours where it is undefined. WAPE = Σ|error| / Σactual weights hours by traffic.
+
+**D41. Hourly intervals are empirical log-error quantiles by hour of day; the daily ensemble stays the official weekly number.**
+- *Why intervals by hour:* errors at 3 AM and 5 PM differ a lot in relative size. Leave-one-window-out coverage is 76% / 90% (target 80 / 95), from Oct–Nov errors only, so December coverage is likely lower.
+- *Why the daily number stays:* summed hourly forecasts are +6.8% vs the daily ensemble for the week and slightly less accurate at daily level in the backtest (daily MAE 459 vs 436). The hourly forecast is for the within-day shape.
