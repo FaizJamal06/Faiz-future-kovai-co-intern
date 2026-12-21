@@ -5,13 +5,14 @@ analysed for 1 Jan 2023 → 30 Nov 2026.
 
 | Deliverable | Where |
 |---|---|
-| **Task 1:** data quality, missing-value treatment, 7 insights | [`reports/task1_insights.md`](reports/task1_insights.md) |
+| **Task 1:** data quality (incl. a 2025 counter change), missing-value treatment, 6 insights | [`reports/task1_insights.md`](reports/task1_insights.md) |
 | **Task 2:** forecast of daily crossings for 1–7 Dec 2026 vs a seasonal naive baseline | [`reports/task2_forecast.md`](reports/task2_forecast.md) |
 | Forecast table (with 80%/95% intervals) | [`reports/forecast_1_7_dec_2026.csv`](reports/forecast_1_7_dec_2026.csv) |
 | Every cleaning/modelling decision and why | [`decisions.md`](decisions.md) |
 
-**Headline:** 12,512 crossings forecast for 1–7 Dec 2026 (1,787/day). An average of ETS and SARIMAX cuts daily error by 33% vs the
-lag-7 baseline in an 8-week rolling backtest. The baseline fails in this week because it copies Thanksgiving.
+**Headline:** 12,528 crossings forecast for 1–7 Dec 2026 (1,790/day). In an 8-week rolling backtest ETS beats the lag-7 baseline
+by 27% (MAE 498 vs 685 bikes/day), and the final ETS + SARIMAX average (chosen after seeing the backtest) by 35%. The baseline fails in this
+week because it copies Thanksgiving.
 
 ## Repository layout
 
@@ -22,7 +23,7 @@ notebooks/01_eda_and_cleaning.ipynb   data quality, imputation, EDA charts (Task
 notebooks/02_forecast.ipynb           5 models + ensemble, rolling-origin backtest, intervals, final forecast (Task 2)
 src/fremont.py                        shared helpers: loading, holiday calendar, same-weekday/hour statistics
 reports/                              the two reports, forecast CSV, figures/
-decisions.md                          decision log (D1–D33)
+decisions.md                          decision log (D1–D37)
 ```
 
 ## How to reproduce
@@ -46,3 +47,47 @@ python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.time
 Seattle Open Data, "Fremont Bridge Bicycle Counter":
 <https://cos-data.seattle.gov/api/views/65db-xm6k/rows.csv?accessType=DOWNLOAD>.
 To use a fresh download instead of the snapshot, save it as `data/fremont.csv`. Results may differ slightly, because the city updates the data.
+
+## Appendix: details moved out of the reports
+
+All numbers come from `notebooks/02_forecast.ipynb` (backtest) and `notebooks/01_eda_and_cleaning.ipynb` (data).
+
+**A1. Full backtest metrics.** Scored days pooled; bias = mean(forecast − actual), in bikes/day.
+
+| Model | 8 windows: MAE / RMSE / MAPE / bias | Week after Thanksgiving 2023–25: MAE / RMSE / MAPE / bias |
+|---|---|---|
+| Seasonal naive (lag 7) | 685 / 957 / 34.0% / +391 | 648 / 782 / 43.2% / −276 |
+| Holiday-aware naive | 704 / 980 / 35.0% / +415 | 504 / 628 / 38.8% / +387 |
+| ETS (log) | 498 / 721 / 27.5% / +361 | 326 / 380 / 24.1% / −21 |
+| SARIMAX + Fourier + holidays | 498 / 597 / 17.8% / −248 | 355 / 421 / 24.3% / −94 |
+| Gradient boosting | 520 / 617 / 19.0% / −205 | 468 / 601 / 29.2% / −129 |
+| Ensemble (ETS + SARIMAX) | 443 / 562 / 21.0% / +56 | 336 / 396 / 23.8% / −58 |
+
+**A2. Paired bootstrap of MAE differences** (10,000 resamples of scored days; 95% interval; negative = A better).
+
+| A vs B | 8 windows (50 days) | Week after Thanksgiving (21 days) |
+|---|---|---|
+| Ensemble vs lag 7 | −243 [−388, −99] significant | −313 [−500, −127] significant |
+| ETS vs lag 7 | −188 [−303, −77] significant | −323 [−513, −141] significant |
+| SARIMAX vs lag 7 | −188 [−394, +17] not significant | −293 [−480, −103] significant |
+| Ensemble vs ETS | −55 [−142, +24] not significant | +10 [−16, +36] not significant |
+
+**A3. Interval coverage** (leave one window out; target 80% / 95%) and the all-days bands not used in the report.
+
+| Bands → tested on | 80% | 95% |
+|---|---|---|
+| All-days (71 days) → Oct–Nov windows | 80% | 96% |
+| All-days → December weeks | 57% | 81% |
+| **December (21 days) → December weeks (used)** | 71% | 86% |
+| Oct–Nov only → December weeks | 52% | 71% |
+
+December bands: forecast × [0.75, 1.25] (80%), × [0.53, 1.47] (95%). All-days bands: × [0.69, 1.21] (80%), × [0.54, 1.30] (95%).
+
+**A4. Counter changes** ([figure](reports/figures/10_measurement_check.png)):
+- West share of Total fell from 63% to 29% on 1 Jul 2025, with no jump in Total.
+- Night share (22:00–05:59) rose from 4.2% to 7.1% (break around late Oct 2025).
+- YoY growth stepped from +10% to +26% (break around mid-Dec 2025).
+
+**A5. Charts not embedded in the reports:**
+- `01_daily_trend_seasonality`, `02_year_over_year`, `04_month_of_year`, `05_east_vs_west_by_hour`, `06_holiday_dips`, `07_weather_variability`, `08_backtest_comparison`, `10_measurement_check`
+- all in [`reports/figures/`](reports/figures/)

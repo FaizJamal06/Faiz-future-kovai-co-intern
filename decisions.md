@@ -54,15 +54,16 @@ Numbers refer to the analysis window 1 Jan 2023 00:00 → 30 Nov 2026 23:00 (34,
 
 **D9. Short gaps (≤ 3 hours) → linear interpolation.** Over 1–3 hours traffic changes smoothly. Used for the 4 DST hours.
 
-**D10. Long gaps (> 3 hours) → median of the same weekday + same hour over the surrounding ±4 weeks.**
+**D10. Long gaps (> 3 hours) → median of the same weekday + same hour over the 4 weeks before the gap (causal; originally ±4 weeks).**
 - *Why:* a straight line across a day would erase the 8 AM / 5 PM commute peaks. The same slot in nearby weeks keeps the
   daily shape, the weekday effect and the season. The median is robust to one odd week (e.g. a rainy one).
 - *Donor rules (agreed addition):* donors must be (a) real counts, not missing, outage or imputed, and (b) normal days, not
   holiday or holiday-adjacent days, so the fill reflects a normal day.
-- *End-of-data asymmetry (agreed):* for the Nov 2026 outage only 1–2 weeks exist after the gap (the data ends 30 Nov, and
-  Thanksgiving week is excluded), so the fill uses on average 3.9 donor weeks before vs 1.4 after. Consequence: filled
-  weekdays average 3,194 bikes vs 3,095 on counted November weekdays (about +3%), a small upward bias because late Oct and early Nov
-  were busier. Accepted: it is small and well inside the normal day-to-day range (1,777–4,212).
+- *Causal fill (revised after review, superseding the earlier ±4-week version):* donors come only from the **4 weeks before** the gap.
+  The forecast backtest trains on these filled days. A ±4-week fill borrowed from later weeks: 16 Nov was filled partly from 23 and 30 Nov,
+  which leaked future data into the windows starting 17 and 24 Nov.
+  Consequence: filled outage weekdays average 3,439 bikes vs 3,095 on counted November weekdays (+11%), because the donor weeks
+  (mid-Oct to mid-Nov) were busier. Accepted as the price of a leak-free backtest, and stated in the report.
 - *Used for:* the Nov 2026 outage (135 h) and the 18 Apr 2023 outage (11 h). In total 150 of 34,320 hours (0.44%) are imputed.
 
 **D11. Holiday list = US federal holidays (observed and actual date) + Black Friday, Thanksgiving Eve, Christmas Eve, New Year's Eve.**
@@ -72,7 +73,7 @@ Numbers refer to the analysis window 1 Jan 2023 00:00 → 30 Nov 2026 23:00 (34,
 
 **D12. Do not scale the 18 Apr 2023 fill to match that day's low afternoon.**
 - *Finding:* the filled morning equals a normal Tuesday morning, but the counted afternoon ran at ~55% of normal (likely rain),
-  so the day ends up 29% below a normal Tuesday.
+  so the day ends up 33% below a normal Tuesday (29% under the earlier ±4-week fill).
 - *Why not scale:* weather can change within a day, and we have no weather data to justify a scaling factor. It is one day in 2023,
   outside the backtest period.
 
@@ -150,11 +151,32 @@ Coverage is checked by leaving one window out (intervals built without that wind
 - *Why include the December windows:* intervals built from Oct–Nov errors alone would cover only 48% (80% band) and 71% (95% band) of December days.
 
 **D32. Final model = average of ETS and SARIMAX, chosen after seeing the backtest (agreed, stated openly in the report).**
-- *Why:* the pre-agreed rule picked ETS (MAE 484), but the models disagreed on the December level and ETS ignores holidays. The average scores
-  MAE 441 (−33% vs lag 7) on the 8 windows and 336 (−48%) on the post-Thanksgiving weeks, with bias of only +36 bikes/day.
+- *Why:* the pre-agreed rule picked ETS (MAE 497.5, essentially tied with SARIMAX at 497.6 after the causal re-imputation), but the models
+  disagreed on the December level and ETS ignores holidays. The average scores MAE 443 (−35% vs lag 7) on the 8 windows and 336 (−48%)
+  on the post-Thanksgiving weeks, with bias of +56 bikes/day.
+- *Bootstrap (added after review):* the ensemble and ETS both beat lag 7 significantly, but **the ensemble's edge over ETS is not significant**
+  (95% CI of the MAE difference [−142, +24] on the 8 windows). The executive summary therefore leads with ETS's −27%.
 - *Cost:* because it was selected after scoring, its backtest error is somewhat optimistic.
 - *Scope:* it is weak in weeks that contain a holiday (Thanksgiving-week MAPE 62%, because ETS has no holiday input). For such weeks SARIMAX alone is better.
 
 **D33. Final intervals use December errors only (21 days from the three post-Thanksgiving weeks); the all-days bands (71 days) are shown alongside (agreed).**
-- *Why:* December days are more volatile. Leave-one-window-out coverage on December weeks: 71% / 86% with December bands vs 52% / 76% with Oct–Nov-only bands.
+- *Why:* December days are more volatile. Leave-one-window-out coverage on December weeks: 71% / 86% with December bands vs 52% / 71% with Oct–Nov-only bands.
+- *Revised after review:* the report shows only the December bands. The all-days bands stay in notebook 02 for comparison.
 - *Cost:* 21 days is thin, so the 95% band is set by the most extreme one or two days, and the bands still under-cover (71% for a nominal 80%). The report says so.
+
+## Review fixes (after the hiring-manager review)
+
+**D34. Paired bootstrap over scored days (10,000 resamples, seed 42) to test MAE differences.**
+- *Why:* 50 scored days is a small sample, so "better" needs a test.
+- *Limitation:* the day-level resampling ignores correlation within a week (the same weather spell), so the intervals are, if anything, too narrow.
+
+**D35. The counter changed in 2025, so sidewalk analyses use data before 1 Jul 2025 only, and 2026 growth is reported with a caveat.**
+- *Finding:* the West share of Total fell from 63% to 29% overnight on 1 Jul 2025, with no jump in Total. Around Dec 2025 YoY growth stepped from
+  +10% to +26% while the night share (22:00–05:59) rose from 4.2% to 7.1%. The dataset is titled "Combined Bicycle and Scooter Counter", but its
+  description mentions only bicycles.
+- *Consequence:* the earlier insight 5 ("West carries 63% at 8 AM vs 55% at 5 PM") mixed two regimes and was wrong. Before the change the West
+  sidewalk carried 65% of weekday traffic, 64% at 8 AM and 74% at 5 PM. The forecast uses Total *as currently measured*.
+
+**D36. One seasonality measure in the reports: July vs December monthly means (2.7×).** The 28-day max/min ratio (3.3×) was dropped to avoid two numbers for one idea.
+
+**D37. Reports trimmed to ≤ 2 pages (at most 2 tables and 2 embedded charts each). Detail moved to the README appendix and the notebooks.**
