@@ -66,6 +66,8 @@ All numbers come from `notebooks/02_forecast.ipynb` (backtest) and `notebooks/01
 | Gradient boosting | 520 / 617 / 19.0% / −205 | 468 / 601 / 29.2% / −129 |
 | Ensemble (ETS + SARIMAX) | 443 / 562 / 21.0% / +56 | 336 / 396 / 23.8% / −58 |
 
+* **Model choice.** On the 8 windows ETS and SARIMAX tie (MAE 497.5 vs 497.6), so the pre-agreed rule picks ETS. Their December levels differ (ETS 1,689/day, SARIMAX 1,890, gradient boosting 2,180), and ETS ignores holidays. **After seeing the backtest** we chose their average, so its score is somewhat optimistic.
+
 **A2. Paired bootstrap of MAE differences** (10,000 resamples of scored days; 95% interval; negative = A better).
 
 | A vs B | 8 windows (50 days) | Week after Thanksgiving (21 days) |
@@ -101,3 +103,8 @@ December bands: forecast × [0.75, 1.25] (80%), × [0.53, 1.47] (95%). All-days 
 **A5. Charts not embedded in the reports:**
 - `01_daily_trend_seasonality`, `02_year_over_year`, `04_month_of_year`, `05_east_vs_west_by_hour`, `06_holiday_dips`, `07_weather_variability`, `08_backtest_comparison`, `10_measurement_check`
 - all in [`reports/figures/`](reports/figures/)
+
+**A6. Task 2 limitations and next steps** (moved from the report):
+- **No weather data:** the largest error source (backtest days up to 49% below forecast). → Add rain and temperature.
+- **Small evaluation:** 8 + 3 windows, post-hoc ensemble, 21-day bands, 3–5 holiday examples. → Backtest more Decembers.
+- **Counter changes in 2025:** we forecast Total as the counter now measures; a further change would carry into it.

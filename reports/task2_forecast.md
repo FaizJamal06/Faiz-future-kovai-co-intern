@@ -35,8 +35,7 @@
 
 *MAE in bikes/day. Full metrics (RMSE, MAPE, bias), bootstrap and per-window tables are in the README appendix and notebook 02.*
 
-* **Model choice.** On the 8 windows ETS and SARIMAX tie (MAE 497.5 vs 497.6), so the pre-agreed rule picks ETS. Their December levels differ (ETS 1,689/day, SARIMAX 1,890, gradient boosting 2,180), and ETS ignores holidays. **After seeing the backtest** we chose their average, so its score is somewhat optimistic.
-* Significance tests and bias: see README appendix.
+* Model choice, significance tests and bias: see README appendix.
 * **Holiday weeks:** inside Thanksgiving week the models with holiday flags cut error by 72–75% (SARIMAX 331, gradient boosting 363). The holiday-aware naive is 9% *worse* than lag 7, ETS −13%, the ensemble −44%.
   → The ensemble suits 1–7 Dec only because it contains no holiday. **For holiday weeks, use SARIMAX.**
 
@@ -53,10 +52,7 @@
 | Mon 7 Dec | 1,887 | 1,407 – 2,364 | 997 – 2,769 | 1,777 |
 | **Week** | **12,528** | 9,344 – 15,699 (sum) | | 10,772 |
 
-**How to use this**
-* **Closures:** Sun 6 Dec (1,200, 80% upper 1,504) and Sat 5 Dec (1,389, upper 1,741) are the quietest days.
-* **Thu 3 Dec is a normal weekday** (~2,070), not the 765 that lag 7 copies from Thanksgiving: plan it like Tue/Wed.
-* **Capacity:** plan for the upper 80% bound (up to ~2,700/day Tue–Wed), not the point forecast.
+**How to use:** closures on Sat 5/Sun 6 Dec; treat Thu 3 Dec as a normal weekday (~2,070, not 765); plan capacity for the upper 80% band.
 
 The weekly shape (Tue–Thu ~2,120/day; Mon −11%, Fri −20%) mirrors the midweek hybrid-work pattern in Task 1 chart 03 (Mon −16%, Fri −22%).
 **Our forecast is likely on the low side:** it is flat at −1% vs the same weekdays last year (Tue 2 – Mon 8 Dec 2025: 12,695), while recent growth of +12% to +22% would mean up to 15,488 (12,695 × 1.22). Likely causes: Thanksgiving week and a weak Mon 30 Nov pulled the ETS level down (it has no holiday input), and part of the growth may be the 2025 counter change. For capacity, use the upper 80% band: its weekly sum (15,699) covers the growth scenario, though summed daily bounds are not a true weekly interval.
@@ -65,17 +61,6 @@ The weekly shape (Tue–Thu ~2,120/day; Mon −11%, Fri −20%) mirrors the midw
 
 ## 4. Intervals: accuracy vs precision
 
-**How they are built.** Empirical quantiles of the ensemble's log-scale backtest errors from the three **weeks after Thanksgiving** 2023–25 ("December bands": 18 December days + 3 late-November days in 2023): 80% = forecast × [0.75, 1.25], 95% = × [0.53, 1.47].
-**The brief limits analysis to 2023–2026, so only 21 such days were available; the true uncertainty is likely larger.**
+The bands are empirical quantiles of the ensemble's log-scale errors in the three weeks after Thanksgiving 2023–25, only **21 days** (80% = forecast × [0.75, 1.25], 95% = × [0.53, 1.47]). Leaving one week out, they covered **71% / 86%** of days against the 80% / 95% targets, so the true uncertainty is larger. A 0–10,000 band is always right but useless; we give the narrowest band that tested close to honest.
 
-**Honest coverage test (leave one window out).** The December bands cover 71% / 86% of these days, against the 80% / 95% targets. Bands built from Oct–Nov errors would cover only 52% / 71%.
-
-**Accuracy vs precision.** Accuracy is how close the point forecast lands (MAE); precision is how narrow the band is. A 0 – 10,000 band is always right but useless; bands from calm October errors look precise but miss half of December days. We report the narrowest bands that were close to honest in testing, and say they still under-cover.
-
-## 5. Limitations and next steps
-
-* **No weather data:** the largest error source (backtest days up to 49% below forecast). → Add rain and temperature.
-* **Small evaluation:** 8 + 3 windows, post-hoc ensemble, 21-day bands, 3–5 holiday examples. → Backtest more Decembers.
-* **Counter changes in 2025:** we forecast Total as the counter now measures; a further change would carry into it.
-
-*Stretch: hourly 168-hour forecast in [`stretch_hourly.md`](stretch_hourly.md). Reproduce: `notebooks/02_forecast.ipynb` after notebook 01. Table: `reports/forecast_1_7_dec_2026.csv`. Decisions: `decisions.md`.*
+**Limitations:** no weather data (largest error source), a small evaluation (8 + 3 windows, ensemble chosen post hoc), and 2025 counter changes. Details and next steps: README appendix.
