@@ -36,11 +36,7 @@
 *MAE in bikes/day. Full metrics (RMSE, MAPE, bias), bootstrap and per-window tables are in the README appendix and notebook 02.*
 
 * **Model choice.** On the 8 windows ETS and SARIMAX tie (MAE 497.5 vs 497.6), so the pre-agreed rule picks ETS. Their December levels differ (ETS 1,689/day, SARIMAX 1,890, gradient boosting 2,180), and ETS ignores holidays. **After seeing the backtest** we chose their average, so its score is somewhat optimistic.
-* **Significance** (paired bootstrap over scored days, 95% interval of the MAE difference):
-  * The ensemble and ETS both beat lag 7 significantly, on both sets of windows (ETS −188 bikes/day [−303, −77] on the 8 windows).
-  * SARIMAX beats lag 7 significantly only after Thanksgiving (8 windows: [−394, +17]). **The ensemble vs ETS is not significant** ([−142, +24] and [−16, +36]).
-  * The day-level bootstrap ignores within-week correlation, so these intervals are if anything too narrow.
-* **Bias:** lag 7 over-forecasts by 391 bikes/day on the 8 windows (+1,292 in Thanksgiving week, +245 elsewhere as autumn traffic falls) and under-forecasts by 276 after Thanksgiving. The ensemble's bias is +56.
+* Significance tests and bias: see README appendix.
 * **Holiday weeks:** inside Thanksgiving week the models with holiday flags cut error by 72–75% (SARIMAX 331, gradient boosting 363). The holiday-aware naive is 9% *worse* than lag 7, ETS −13%, the ensemble −44%.
   → The ensemble suits 1–7 Dec only because it contains no holiday. **For holiday weeks, use SARIMAX.**
 
@@ -63,9 +59,9 @@
 * **Capacity:** plan for the upper 80% bound (up to ~2,700/day Tue–Wed), not the point forecast.
 
 The weekly shape (Tue–Thu ~2,120/day; Mon −11%, Fri −20%) mirrors the midweek hybrid-work pattern in Task 1 chart 03 (Mon −16%, Fri −22%).
-**Is the forecast too low?** Possibly. The same weekdays last year (Tue 2 – Mon 8 Dec 2025) had 12,695 crossings, so our 12,528 is roughly flat (−1%). Recent growth is +12% (19–22 Nov vs the same weekdays in 2025) to +22% (Jan–Nov), which would mean 14,200–15,500. Likely causes: ETS has no holiday input, so Thanksgiving week and a weak Mon 30 Nov (1,777, 36% below a normal Monday) pulled its level down (ETS 1,689/day vs SARIMAX 1,890); and part of the measured growth may be the 2025 counter change, not riders. The growth scenario is inside the summed upper 80% bound (15,699). Summing daily bounds is not a true weekly interval: it assumes all seven days miss in the same direction.
+**Our forecast is likely on the low side:** it is flat at −1% vs the same weekdays last year (Tue 2 – Mon 8 Dec 2025: 12,695), while recent growth of +12% to +22% would mean up to 15,488 (12,695 × 1.22). Likely causes: Thanksgiving week and a weak Mon 30 Nov pulled the ETS level down (it has no holiday input), and part of the growth may be the 2025 counter change. For capacity, use the upper 80% band: its weekly sum (15,699) covers the growth scenario, though summed daily bounds are not a true weekly interval.
 
-![Forecast](figures/09_forecast_dec_2026.png)
+<img src="figures/09_forecast_dec_2026.png" alt="Forecast" width="55%">
 
 ## 4. Intervals: accuracy vs precision
 
@@ -78,9 +74,8 @@ The weekly shape (Tue–Thu ~2,120/day; Mon −11%, Fri −20%) mirrors the midw
 
 ## 5. Limitations and next steps
 
-* **No weather data:** the largest error source; in the backtest single non-holiday days landed 42–49% below forecast (likely weather, unconfirmed). → Add rain and temperature.
-* **Counter changes in 2025** (Task 1): we forecast Total *as the counter now measures*; a further change would carry into the forecast.
-* **Small evaluation:** 8 + 3 windows, an ensemble chosen post hoc, December bands from 21 days. → Backtest more Decembers (data back to 2012 exists outside the brief's window).
-* **Holidays:** only 3–5 examples each. → Switch models by week type: SARIMAX for holiday weeks, the ensemble otherwise.
+* **No weather data:** the largest error source (backtest days up to 49% below forecast). → Add rain and temperature.
+* **Small evaluation:** 8 + 3 windows, post-hoc ensemble, 21-day bands, 3–5 holiday examples. → Backtest more Decembers.
+* **Counter changes in 2025:** we forecast Total as the counter now measures; a further change would carry into it.
 
 *Stretch: hourly 168-hour forecast in [`stretch_hourly.md`](stretch_hourly.md). Reproduce: `notebooks/02_forecast.ipynb` after notebook 01. Table: `reports/forecast_1_7_dec_2026.csv`. Decisions: `decisions.md`.*

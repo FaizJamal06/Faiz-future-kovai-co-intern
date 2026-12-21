@@ -1,6 +1,6 @@
 # Fremont Bridge bicycle counts: insights and 7-day forecast
 
-**Interactive case study website:** <!-- Replace with deployed Vercel URL once live --> [`website/`](website/) · Kovai.co Data Science Intern task by Faiz Jamal. Hourly bicycle counts from the Seattle Fremont Bridge sidewalks counter,
+**Interactive case study website:** [website-one-pied-27.vercel.app](https://website-one-pied-27.vercel.app/) ([source](website/)) · Kovai.co Data Science Intern task by Faiz Jamal. Hourly bicycle counts from the Seattle Fremont Bridge sidewalks counter,
 analysed for 1 Jan 2023 → 30 Nov 2026.
 
 | Deliverable | Where |
@@ -74,6 +74,12 @@ All numbers come from `notebooks/02_forecast.ipynb` (backtest) and `notebooks/01
 | ETS vs lag 7 | −188 [−303, −77] significant | −323 [−513, −141] significant |
 | SARIMAX vs lag 7 | −188 [−394, +17] not significant | −293 [−480, −103] significant |
 | Ensemble vs ETS | −55 [−142, +24] not significant | +10 [−16, +36] not significant |
+
+* **Significance** (paired bootstrap over scored days, 95% interval of the MAE difference):
+  * The ensemble and ETS both beat lag 7 significantly, on both sets of windows (ETS −188 bikes/day [−303, −77] on the 8 windows).
+  * SARIMAX beats lag 7 significantly only after Thanksgiving (8 windows: [−394, +17]). **The ensemble vs ETS is not significant** ([−142, +24] and [−16, +36]).
+  * The day-level bootstrap ignores within-week correlation, so these intervals are if anything too narrow.
+* **Bias:** lag 7 over-forecasts by 391 bikes/day on the 8 windows (+1,292 in Thanksgiving week, +245 elsewhere as autumn traffic falls) and under-forecasts by 276 after Thanksgiving. The ensemble's bias is +56.
 
 **A3. Interval coverage** (leave one window out; target 80% / 95%) and the all-days bands not used in the report.
 

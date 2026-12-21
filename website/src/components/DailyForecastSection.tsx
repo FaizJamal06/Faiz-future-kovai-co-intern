@@ -512,20 +512,17 @@ export const DailyForecastSection: React.FC<DailyForecastSectionProps> = ({
 
           <div className="callout callout-blue" style={{ marginBottom: 24 }}>
             <div>
-              <strong>Is the forecast too low?</strong> Possibly. The same weekdays last year (Tue 2
-              – Mon 8 Dec 2025) had <strong>12,695 crossings</strong>, so our{' '}
-              <strong>12,528</strong> is roughly flat (<strong>−1%</strong>). Recent growth is{' '}
-              <strong>+12%</strong> (19–22 Nov vs the same weekdays in 2025) to{' '}
-              <strong>+22%</strong> (Jan–Nov), which would imply{' '}
-              <strong>14,200–15,500</strong>. Likely causes: ETS has no holiday input, so
-              Thanksgiving week and a weak <strong>Mon 30 Nov (1,777, 36% below a normal Monday)</strong>{' '}
-              pulled its level down (ETS 1,689/day vs SARIMAX 1,890); and part of measured growth may
-              be the 2025 counter change, not riders. That growth scenario sits inside the summed
-              upper 80% bound (<strong>15,699</strong>).{' '}
-              <em>
-                Note: summing daily bounds is not a true weekly interval — it assumes all seven days
-                miss in the same direction.
-              </em>
+              <strong>Our forecast is likely on the low side:</strong> it is flat at{' '}
+              <strong>−1%</strong> vs the same weekdays last year (Tue 2 – Mon 8 Dec 2025:{' '}
+              <strong>12,695 crossings</strong>), while recent growth of +12% (19–22 Nov vs the
+              same weekdays in 2025) to +22% (Jan–Nov) would mean up to{' '}
+              <strong>15,488</strong> (12,695 × 1.22). Likely causes: Thanksgiving week and a weak{' '}
+              <strong>Mon 30 Nov (1,777, 36% below a normal Monday)</strong> pulled the ETS level
+              down (ETS 1,689/day vs SARIMAX 1,890, since ETS has no holiday input), and part of
+              the growth may be the 2025 counter change. For capacity, use the upper 80% band: its
+              weekly sum (<strong>15,699</strong>) covers the growth scenario, though{' '}
+              <em>summing daily bounds is not a true weekly interval</em> (it assumes all seven days
+              miss in the same direction).
             </div>
           </div>
 
