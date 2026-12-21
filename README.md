@@ -5,7 +5,7 @@ analysed for 1 Jan 2023 → 30 Nov 2026.
 
 | Deliverable | Where |
 |---|---|
-| **Task 1:** data quality (incl. a 2025 counter change), missing-value treatment, 6 insights | [`reports/task1_insights.md`](reports/task1_insights.md) |
+| **Task 1:** data quality (incl. a 2025 counter change), missing-value treatment, 7 insights with actions | [`reports/task1_insights.md`](reports/task1_insights.md) |
 | **Task 2:** forecast of daily crossings for 1–7 Dec 2026 vs a seasonal naive baseline | [`reports/task2_forecast.md`](reports/task2_forecast.md) |
 | Forecast table (with 80%/95% intervals) | [`reports/forecast_1_7_dec_2026.csv`](reports/forecast_1_7_dec_2026.csv) |
 | Stretch: hourly forecast (168 hours) | [`reports/stretch_hourly.md`](reports/stretch_hourly.md) · [`reports/forecast_hourly_1_7_dec_2026.csv`](reports/forecast_hourly_1_7_dec_2026.csv) |
