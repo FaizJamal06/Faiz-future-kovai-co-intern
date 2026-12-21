@@ -4,7 +4,7 @@
 
 Same 8 backtest windows, Total only, outage hours not scored (1,209 of 1,344 hours). Model: gradient boosting on log counts with hour, weekday, hour-of-week, yearly Fourier terms, holiday flags and lags ≥ 168 h (holiday-adjusted), so all 168 hours are forecast directly with no leakage.
 
-| Model | MAE (bikes/h) | WAPE | vs lag 168 | Thanksgiving week MAE | Daily MAE of hourly sums |
+| Model | MAE (bikes/h) | WAPE | vs lag 168 | Thanksgiving week MAE | Daily MAE of hourly sums (49 fully scored days) |
 |---|---|---|---|---|---|
 | Lag 168 (same hour last week) | 35.8 | 28.1% | — | 59.1 | 699 |
 | Holiday-aware lag 168/336 | 36.5 | 28.6% | +2% | 63.8 | 715 |

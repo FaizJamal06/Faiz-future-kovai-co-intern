@@ -33,9 +33,8 @@
 | Gradient boosting | 520 (−24%) | 363 | 468 (−28%) |
 | **Ensemble (ETS + SARIMAX)** | **443 (−35%)** | 731 | 336 (−48%) |
 
-*MAE in bikes/day. Full metrics (RMSE, MAPE, bias), bootstrap and per-window tables are in the README appendix and notebook 02.*
+*MAE in bikes/day. Model choice, full metrics, significance tests and bias: README appendix A1–A2. Per-window tables: notebook 02.*
 
-* Model choice, significance tests and bias: see README appendix.
 * **Holiday weeks:** inside Thanksgiving week the models with holiday flags cut error by 72–75% (SARIMAX 331, gradient boosting 363). The holiday-aware naive is 9% *worse* than lag 7, ETS −13%, the ensemble −44%.
   → The ensemble suits 1–7 Dec only because it contains no holiday. **For holiday weeks, use SARIMAX.**
 

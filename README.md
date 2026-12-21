@@ -1,7 +1,8 @@
 # Fremont Bridge bicycle counts: insights and 7-day forecast
 
-**Interactive case study website:** [website-one-pied-27.vercel.app](https://website-one-pied-27.vercel.app/) ([source](website/)) · Kovai.co Data Science Intern task by Faiz Jamal. Hourly bicycle counts from the Seattle Fremont Bridge sidewalks counter,
-analysed for 1 Jan 2023 → 30 Nov 2026.
+Kovai.co Data Science Intern task by Faiz Jamal: hourly bicycle counts from the Seattle Fremont Bridge sidewalks counter, analysed for 1 Jan 2023 → 30 Nov 2026.
+
+**Interactive case study website:** [website-one-pied-27.vercel.app](https://website-one-pied-27.vercel.app/) ([source](website/))
 
 | Deliverable | Where |
 |---|---|
