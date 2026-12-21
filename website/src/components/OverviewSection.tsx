@@ -28,7 +28,7 @@ const PIPELINE_STEPS = [
     icon: BarChart2,
     detail:
       'Quantified weekday commuter peaks, July-vs-December seasonality, unequal holiday dips, pre-July 2025 West vs East sidewalk share, residual winter volatility, and uncovered the mid-2025 counter measurement shift.',
-    output: '6 core insights + counter-change diagnostic',
+    output: '7 insights with actions + counter-change diagnostic',
   },
   {
     id: 'model',
@@ -84,9 +84,9 @@ export const OverviewSection: React.FC = () => {
                 Exploratory Data Analysis &amp; Insights
               </h3>
               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                Data quality audit, causal missing-value imputation, counter-change detection, and six
-                quantified findings covering commuters, seasonality, growth, holidays, sidewalks, and
-                winter variability.
+                Data quality audit, causal missing-value imputation, counter-change detection, and
+                seven insights with transport-team actions covering commuters, midweek peaks,
+                seasonality, growth, holidays, sidewalks, and winter variability.
               </p>
             </div>
 

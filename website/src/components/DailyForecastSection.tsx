@@ -55,6 +55,8 @@ export const DailyForecastSection: React.FC<DailyForecastSectionProps> = ({
   const [selectedDate, setSelectedDate] = useState<string>('2026-12-03');
 
   const weeklyTotal = forecastDaily.reduce((sum, r) => sum + r.forecast, 0);
+  const weeklyLower80 = forecastDaily.reduce((sum, r) => sum + r.lower80, 0);
+  const weeklyUpper80 = forecastDaily.reduce((sum, r) => sum + r.upper80, 0);
   const dailyAvg = Math.round(weeklyTotal / forecastDaily.length);
   const lag7Total = forecastDaily.reduce((sum, r) => sum + r.lag7, 0);
   const selectedDay = forecastDaily.find((r) => r.date === selectedDate) ?? forecastDaily[2];
@@ -401,8 +403,11 @@ export const DailyForecastSection: React.FC<DailyForecastSectionProps> = ({
                   <tr style={{ background: 'var(--bg-subtle)', fontWeight: 700 }}>
                     <td>Week Total</td>
                     <td className="r mono" style={{ color: 'var(--text-primary)' }}>{weeklyTotal.toLocaleString()}</td>
-                    <td className="r" colSpan={2} style={{ color: 'var(--text-muted)', fontSize: '0.78rem', fontWeight: 500 }}>
-                      Click any date to inspect ETS / SARIMAX breakdown
+                    <td className="r mono" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      {weeklyLower80.toLocaleString()} – {weeklyUpper80.toLocaleString()} (sum)
+                    </td>
+                    <td className="r" style={{ color: 'var(--text-muted)', fontSize: '0.76rem', fontWeight: 500 }}>
+                      Click row ↑
                     </td>
                     <td className="r mono" style={{ color: '#ED7B2F' }}>{lag7Total.toLocaleString()}</td>
                   </tr>
@@ -471,6 +476,47 @@ export const DailyForecastSection: React.FC<DailyForecastSectionProps> = ({
                   Lag-7 copies Black Friday (Nov 27 = 1,047), under-forecasting by 651 bikes.
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* How to Use This Forecast + Why Not Naive YoY Scaling */}
+          <div className="grid-3" style={{ marginBottom: 16 }}>
+            <div className="card-subtle" style={{ borderTop: '3px solid #36C174' }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', marginBottom: 4 }}>
+                How to use · Closures
+              </div>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                <strong>Sun 6 Dec</strong> (1,200; 80% upper 1,504) and <strong>Sat 5 Dec</strong>{' '}
+                (1,389; upper 1,741) are the quietest days for maintenance.
+              </p>
+            </div>
+            <div className="card-subtle" style={{ borderTop: '3px solid #ED7B2F' }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', marginBottom: 4 }}>
+                How to use · Thu 3 Dec
+              </div>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                <strong>Thu 3 Dec is a normal weekday</strong> (~2,070), not the 765 that lag 7
+                copies from Thanksgiving: plan it like Tue/Wed.
+              </p>
+            </div>
+            <div className="card-subtle" style={{ borderTop: '3px solid #FCA92B' }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', marginBottom: 4 }}>
+                How to use · Capacity
+              </div>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                Plan for the <strong>upper 80% bound</strong> (up to ~2,700/day Tue–Wed), not the
+                point forecast. Shape mirrors hybrid work (Tue–Thu ~2,120; Mon −11%, Fri −20%).
+              </p>
+            </div>
+          </div>
+
+          <div className="callout callout-blue" style={{ marginBottom: 24 }}>
+            <div>
+              <strong>Why not &ldquo;same week 2025 × 1.22&rdquo; (16,513)?</strong> The +22% compares
+              2026 against Jan–Nov 2025, mostly <em>before</em> the counter change, whereas Dec 2025
+              already includes the jump — and late Nov 2026 ran <strong>9% below</strong> 2025
+              (19–22 Nov). Last year&apos;s level with no growth (<strong>13,535</strong>) sits inside
+              our summed 80% band (<strong>9,344 – 15,699</strong>); 16,513 sits above it.
             </div>
           </div>
 

@@ -336,7 +336,7 @@ export const CleaningSection: React.FC<CleaningSectionProps> = ({ cleaning, onOp
             </div>
           </div>
 
-          <div className="callout callout-blue" style={{ marginBottom: 24 }}>
+          <div className="callout callout-blue" style={{ marginBottom: 14 }}>
             <AlertTriangle size={18} className="callout-icon" style={{ color: 'var(--accent-blue)' }} />
             <div>
               <strong>Why causal imputation matters for forecasting (D10):</strong> An earlier ±4-week
@@ -344,6 +344,15 @@ export const CleaningSection: React.FC<CleaningSectionProps> = ({ cleaning, onOp
               leaking future information into the backtest windows starting Nov 17 and Nov 24. Switching
               to past-only 4-week donors guarantees a leak-free backtest—even though the busier October
               donors nudge filled November weekdays 11% higher.
+            </div>
+          </div>
+
+          <div className="callout callout-yellow" style={{ marginBottom: 24 }}>
+            <ShieldCheck size={18} className="callout-icon" style={{ color: 'var(--text-primary)' }} />
+            <div>
+              <strong>Action (counter owner):</strong> Alert when a daytime hour reads zero for more
+              than 3 hours in a row (the Nov 2026 outage went unnoticed for 5.5 days), and publish a
+              log of sensor changes and recalibrations.
             </div>
           </div>
 

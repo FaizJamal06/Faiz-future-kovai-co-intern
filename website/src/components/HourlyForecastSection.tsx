@@ -337,7 +337,7 @@ export const HourlyForecastSection: React.FC<HourlyForecastSectionProps> = ({
             </div>
           </div>
 
-          <div className="callout callout-yellow">
+          <div className="callout callout-yellow" style={{ marginBottom: 14 }}>
             <AlertCircle size={19} className="callout-icon" style={{ color: '#000000' }} />
             <div>
               <strong>Which weekly total is official?</strong> The daily ensemble achieves lower
@@ -345,6 +345,15 @@ export const HourlyForecastSection: React.FC<HourlyForecastSectionProps> = ({
               hourly forecasts). Therefore, <strong>12,528 remains the official weekly forecast</strong>;
               the hourly forecast communicates within-day shape and rush-hour timing, not a replacement
               headline number.
+            </div>
+          </div>
+
+          <div className="callout callout-purple">
+            <div>
+              <strong>How to use this (closure windows):</strong> Put short closures in the
+              lowest-traffic windows — <strong>midnight–6 AM (~18/h)</strong> or{' '}
+              <strong>weekday 10 AM–3 PM (~80/h)</strong>. Avoid{' '}
+              <strong>weekday 7–9 AM and 4–6 PM (~260/h at the peaks)</strong>.
             </div>
           </div>
         </Reveal>

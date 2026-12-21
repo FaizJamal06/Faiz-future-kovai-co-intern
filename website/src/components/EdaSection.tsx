@@ -52,15 +52,16 @@ interface EdaSectionProps {
   onOpenFigure: (fig: FigureInfo) => void;
 }
 
-type EdaTab = 'commuter' | 'seasonality' | 'growth' | 'holidays' | 'sidewalks' | 'variability';
+type EdaTab = 'commuter' | 'midweek' | 'seasonality' | 'growth' | 'holidays' | 'sidewalks' | 'variability';
 
 const TABS: { id: EdaTab; label: string }[] = [
   { id: 'commuter', label: '1. Commuter Profile' },
-  { id: 'seasonality', label: '2. Seasonality' },
-  { id: 'growth', label: '3. Growth & Counter Caveat' },
-  { id: 'holidays', label: '4. Holiday Effects' },
-  { id: 'sidewalks', label: '5. West vs East' },
-  { id: 'variability', label: '6. Day-to-Day Swings' },
+  { id: 'midweek', label: '2. Midweek Peak' },
+  { id: 'seasonality', label: '3. Seasonality' },
+  { id: 'growth', label: '4. Growth & Counter Caveat' },
+  { id: 'holidays', label: '5. Holiday Effects' },
+  { id: 'sidewalks', label: '6. West vs East' },
+  { id: 'variability', label: '7. Day-to-Day Swings' },
 ];
 
 export const EdaSection: React.FC<EdaSectionProps> = ({
@@ -89,11 +90,11 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
         <Reveal>
           <div className="section-header">
             <div className="section-kicker">Exploratory Data Analysis</div>
-            <h2 className="section-title">Six findings that shape how we model Fremont Bridge traffic</h2>
+            <h2 className="section-title">Seven insights and actions for the city transport team</h2>
             <p className="section-subtitle">
-              Each chart leads with its takeaway (Clear, Color, Claim, Cause, Context). Select any
-              insight below to explore the underlying data interactively or open the original report
-              figure.
+              Each chart leads with its takeaway (Clear, Color, Claim, Cause, Context) and pairs the
+              finding with a concrete operational action. Select any insight below to explore
+              interactively or open the original report figure.
             </p>
           </div>
 
@@ -137,8 +138,9 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                     Weekdays carry 1.6× weekend traffic, peaking at 8 AM (384/h) and 5 PM (436/h)
                   </h3>
                   <p className="chart-context">
-                    Tuesday averages 3,540 crossings/day vs Sunday&apos;s 1,937. Weekends form a single
-                    afternoon hump around 2 PM (191/h). Holidays and imputed hours excluded.
+                    Tuesday averages 3,540 crossings/day vs Sunday&apos;s 1,937. In Nov–Feb the 5 PM
+                    peak (<strong>271/h</strong>) is as large as 8 AM (<strong>278/h</strong>) but
+                    falls <strong>after sunset</strong>. Holidays and imputed hours excluded.
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -250,10 +252,93 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                 </div>
               </div>
 
-              <div className="card-subtle" style={{ marginTop: 18, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                <strong>So what for forecasting:</strong> Day of week is the strongest daily forecasting
-                feature, and hour-of-week is essential at hourly resolution to separate bimodal rush-hour
-                commutes from the unimodal weekend afternoon pattern.
+              <div className="callout callout-yellow" style={{ marginTop: 18, fontSize: '0.88rem' }}>
+                <div>
+                  <strong>Action (transport team):</strong> Keep weekday 7–9 AM and 4–6 PM free of
+                  works; prioritise lighting on the bridge and its approaches for the dark winter
+                  evening peak (Nov–Feb 5 PM: 271/h).
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: MIDWEEK PEAK (NEW INSIGHT 2) */}
+          {activeTab === 'midweek' && (
+            <div className="chart-card">
+              <div className="chart-header">
+                <div>
+                  <span className="badge badge-yellow-soft" style={{ marginBottom: 8 }}>Insight 2 · Midweek Peak</span>
+                  <h3 className="chart-claim">
+                    Tue–Thu average ~3,500/day; Monday (2,936) is 16% lower and Friday (2,732) 22% lower
+                  </h3>
+                  <p className="chart-context">
+                    Average daily crossings by weekday on normal days (holidays and imputed outage
+                    days excluded). Consistent with hybrid-work patterns (office days midweek), though
+                    counts alone cannot prove why.
+                  </p>
+                </div>
+                <button
+                  className="btn-ghost-sm"
+                  onClick={() =>
+                    onOpenFigure({
+                      filename: '03_commuter_effect_weekday_hour.png',
+                      title: 'Commuter Effect — Day of Week Averages',
+                      caption: 'Original chart showing Tue–Thu peak (~3,500/day) vs Mon (−16%) and Fri (−22%).',
+                    })
+                  }
+                >
+                  <ImageIcon size={14} /> Original chart
+                </button>
+              </div>
+
+              <div style={{ width: '100%', height: 320 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={commuter.byDayOfWeek} margin={{ top: 12, right: 12, left: -4, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
+                    <XAxis dataKey="day" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} axisLine={{ stroke: 'var(--border)' }} tickLine={false} />
+                    <YAxis tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 4000]} />
+                    <Tooltip
+                      cursor={{ fill: 'var(--surface-hover)', opacity: 0.45 }}
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const d = payload[0].payload as { day: string; avg: number; isWeekend: boolean };
+                        const pctVsMid = Math.round((d.avg / 3497 - 1) * 100);
+                        return (
+                          <div className="custom-tooltip">
+                            <div className="tooltip-title">{d.day}</div>
+                            <div className="tooltip-row">
+                              <span>Average crossings/day</span>
+                              <span className="tooltip-val">{d.avg.toLocaleString()}</span>
+                            </div>
+                            <div className="tooltip-row">
+                              <span>vs Tue–Thu (~3,500)</span>
+                              <span className="tooltip-val">{pctVsMid > 0 ? '+' : ''}{pctVsMid}%</span>
+                            </div>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Bar dataKey="avg" radius={[5, 5, 0, 0]} maxBarSize={56} isAnimationActive={false}>
+                      {commuter.byDayOfWeek.map((entry) => {
+                        const isMidweek = entry.day === 'Tue' || entry.day === 'Wed' || entry.day === 'Thu';
+                        return (
+                          <Cell
+                            key={entry.day}
+                            fill={isMidweek ? '#FCA92B' : entry.isWeekend ? 'var(--accent-grey)' : '#3B7FE9'}
+                          />
+                        );
+                      })}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="callout callout-yellow" style={{ marginTop: 18, fontSize: '0.88rem' }}>
+                <div>
+                  <strong>Action (transport team):</strong> Schedule unavoidable weekday closures on
+                  Mondays or Fridays, not Tue–Thu. (Forecast note: Dec 1–7 mirrors this shape —
+                  Tue–Thu ~2,120/day; Mon −11%, Fri −20%.)
+                </div>
               </div>
             </div>
           )}
@@ -263,7 +348,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
             <div className="chart-card">
               <div className="chart-header">
                 <div>
-                  <span className="badge badge-blue" style={{ marginBottom: 8 }}>Insight 2 · Yearly Seasonality</span>
+                  <span className="badge badge-blue" style={{ marginBottom: 8 }}>Insight 3 · Yearly Seasonality</span>
                   <h3 className="chart-claim">
                     {seasonView === 'monthly'
                       ? 'July averages 2.7× December traffic (3,768 vs 1,408 bikes/day)'
@@ -388,10 +473,11 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                 </>
               )}
 
-              <div className="card-subtle" style={{ marginTop: 18, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                <strong>So what for forecasting:</strong> Dec 1–7 sits near the yearly trough, where
-                even modest absolute errors appear large in percentage terms. Yearly Fourier terms and
-                seasonal differencing handle this decline smoothly.
+              <div className="callout callout-yellow" style={{ marginTop: 18, fontSize: '0.88rem' }}>
+                <div>
+                  <strong>Action (transport team):</strong> Do long works and full closures in
+                  Dec–Feb, when the fewest riders are affected.
+                </div>
               </div>
             </div>
           )}
@@ -416,7 +502,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
               <div className="chart-card">
                 <div className="chart-header">
                   <div>
-                    <span className="badge badge-orange" style={{ marginBottom: 8 }}>Insight 3 · Measured Growth (With Caveat)</span>
+                    <span className="badge badge-orange" style={{ marginBottom: 8 }}>Insight 4 · Measured Growth (With Caveat)</span>
                     <h3 className="chart-claim">
                       Measured Jan–Nov crossings rose +2.9% (2024), +10.3% (2025), and +22.2% (2026)
                     </h3>
@@ -560,6 +646,14 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                     </div>
                   </div>
                 </div>
+
+                <div className="callout callout-yellow" style={{ marginTop: 18, fontSize: '0.88rem' }}>
+                  <div>
+                    <strong>Action (transport team):</strong> Confirm with the counter&apos;s maintainer
+                    what changed in Jul and Dec 2025 (e.g. scooters now counted) before quoting 2026
+                    growth in funding cases.
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -569,7 +663,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
             <div className="chart-card">
               <div className="chart-header">
                 <div>
-                  <span className="badge badge-purple" style={{ marginBottom: 8 }}>Insight 4 · Unequal Holiday Dips</span>
+                  <span className="badge badge-purple" style={{ marginBottom: 8 }}>Insight 5 · Unequal Holiday Dips</span>
                   <h3 className="chart-claim">
                     Christmas cuts traffic by 93% and Thanksgiving by 71%; Columbus Day drops just 3%
                   </h3>
@@ -642,10 +736,11 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                 </ResponsiveContainer>
               </div>
 
-              <div className="card-subtle" style={{ marginTop: 18, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                <strong>Why holidays matter for forecasting:</strong> A single binary holiday flag treats
-                Columbus Day (−3%) the same as Christmas (−93%). Worse, a plain same-weekday-last-week
-                baseline copies Thanksgiving Thursday (−71%, 765 bikes) straight into December 3.
+              <div className="callout callout-yellow" style={{ marginTop: 18, fontSize: '0.88rem' }}>
+                <div>
+                  <strong>Action (transport team):</strong> Use Christmas Day and Thanksgiving for
+                  short closures; treat minor holidays like Columbus Day as normal weekdays.
+                </div>
               </div>
             </div>
           )}
@@ -655,7 +750,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
             <div className="chart-card">
               <div className="chart-header">
                 <div>
-                  <span className="badge badge-blue" style={{ marginBottom: 8 }}>Insight 5 · Sidewalk Distribution</span>
+                  <span className="badge badge-blue" style={{ marginBottom: 8 }}>Insight 6 · Sidewalk Distribution</span>
                   <h3 className="chart-claim">
                     {sidewalkPeriod === 'pre'
                       ? 'Before Jul 2025, the West sidewalk carried 65% of weekday traffic (74% at 5 PM)'
@@ -743,6 +838,12 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                   <span className="swatch" style={{ background: 'var(--accent-orange)' }} /> East sidewalk ({sidewalkPeriod === 'pre' ? `${(100 - sidewalks.preOverallWestPct).toFixed(1)}% overall` : `${(100 - sidewalks.postOverallWestPct).toFixed(1)}% overall`})
                 </span>
               </div>
+              <div className="callout callout-yellow" style={{ marginTop: 16, fontSize: '0.88rem' }}>
+                <div>
+                  <strong>Action (transport team):</strong> Never close the West sidewalk at the
+                  evening peak; when one side must close, close the East.
+                </div>
+              </div>
             </div>
           )}
 
@@ -751,7 +852,7 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
             <div className="chart-card">
               <div className="chart-header">
                 <div>
-                  <span className="badge badge-orange" style={{ marginBottom: 8 }}>Insight 6 · Residual Variability</span>
+                  <span className="badge badge-orange" style={{ marginBottom: 8 }}>Insight 7 · Residual Variability</span>
                   <h3 className="chart-claim">
                     Normal winter days still swing ~25% from typical levels vs just ~5% in summer
                   </h3>
@@ -815,11 +916,13 @@ export const EdaSection: React.FC<EdaSectionProps> = ({
                 </ResponsiveContainer>
               </div>
 
-              <div className="card-subtle" style={{ marginTop: 18, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                <strong>Interpretation (not a direct weather measurement):</strong> Because no weather
-                dataset was provided, this residual variation is an <em>upper bound</em> capturing weather,
-                events, and random noise combined. It explains why even a well-specified calendar model
-                needs wide prediction intervals in December.
+              <div className="callout callout-yellow" style={{ marginTop: 18, fontSize: '0.88rem' }}>
+                <div>
+                  <strong>Action (transport team):</strong> Record rain and temperature alongside the
+                  counter, and plan winter staffing and forecasts with a ±25% margin. (Residual
+                  variation is an upper bound including events and noise, not a direct weather
+                  measurement.)
+                </div>
               </div>
             </div>
           )}
