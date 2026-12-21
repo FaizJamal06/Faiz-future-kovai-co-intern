@@ -18,6 +18,8 @@ Hourly counts, Total = West + East sidewalk, from 1 Jan 2023 00:00 to 30 Nov 202
 | Outliers | Robust z-score vs same weekday + hour (median/MAD, \|z\| > 3.5): 1,408 hours (4.1%), mostly holidays and likely weather | Flag, keep |
 | **Counter changes** | West share of Total fell 63% → 29% **overnight on 1 Jul 2025** (Total unchanged). Around Dec 2025, YoY growth stepped from +10% to +26% and the night share (22:00–05:59) rose from 4.2% to 7.1%. Dataset title: "Bicycle **and Scooter** Counter" | West/East split used before Jul 2025 only; 2026 growth caveated |
 
+**Action (counter owner):** alert when a daytime hour reads zero for more than 3 hours in a row (the Nov 2026 outage went unnoticed for 5.5 days), and publish a log of sensor changes and recalibrations.
+
 ## 2. Missing values: how and why
 
 | Gap | Hours | Method | Why |
@@ -52,7 +54,7 @@ Hourly counts, Total = West + East sidewalk, from 1 Jan 2023 00:00 to 30 Nov 202
 ## 4. Limitations
 
 * **No weather data:** insight 7 is an upper bound (it also contains events and noise), not a weather measurement.
-* **Counter changes:** we can see *when* the counter's behaviour changed, but not *why*. Scooters being counted is plausible but unconfirmed.
-* **Few holiday examples:** 3–5 per holiday. Imputed values are estimates (0.44% of hours).
+* **Counter changes:** we see *when* the counter changed, not *why* (scooters: plausible, unconfirmed).
+* **Few holiday examples:** 3–5 per holiday. Imputed values (0.44% of hours) are estimates.
 
 *Details (all tables, extra charts, decision log): `notebooks/01_eda_and_cleaning.ipynb`, `decisions.md`, README appendix.*

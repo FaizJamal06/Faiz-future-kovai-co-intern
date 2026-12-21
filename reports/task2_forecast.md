@@ -9,12 +9,11 @@
 
 * **Data:** daily Total only, from the cleaned hourly data (Task 1). Horizon: Tue 1 → Mon 7 Dec 2026. Models are refitted on all data up to 30 Nov.
 * **The trap:** Thanksgiving is Thu 26 Nov. "Same weekday last week" therefore predicts Thu 3 Dec = **765** and Fri 4 Dec = 1,047 (Black Friday), about half a normal December weekday.
-* **Models** (ETS, SARIMAX and gradient boosting work on log counts, because holiday and weekday effects are multiplicative):
-  * **Seasonal naive (lag 7):** the required baseline.
-  * **Holiday-aware naive:** lag 7, but skips back another week when that day was a holiday or in Thanksgiving week.
+* **Models** (all but the naives on log counts, since holiday and weekday effects are multiplicative):
+  * **Lag 7** (required baseline) and a **holiday-aware naive** that skips back a week past holidays and Thanksgiving week.
   * **ETS (Holt-Winters):** adaptive level + weekly pattern, no holiday input.
-  * **SARIMAX (1,0,2)(0,1,1)₇:** weekly ARIMA + yearly Fourier terms + major/minor holiday and Thanksgiving-week flags. Order chosen by AIC on pre-backtest data.
-  * **Gradient boosting:** day of week, Fourier terms, holiday flags, holiday-adjusted lags 7/14 and a 28-day mean lagged 7 days. Every input is ≥ 7 days old, so a direct 7-day forecast without leakage. Not tuned.
+  * **SARIMAX (1,0,2)(0,1,1)₇** + yearly Fourier terms + major/minor holiday and Thanksgiving-week flags (order by AIC on pre-backtest data).
+  * **Gradient boosting:** weekday, Fourier, holiday flags, holiday-adjusted lags 7/14, lagged 28-day mean; all inputs ≥ 7 days old (direct forecast, no leakage). Not tuned.
   * **Ensemble:** mean of ETS and SARIMAX.
 
 ## 2. Backtest and results
@@ -39,9 +38,8 @@
 * **Model choice.** On the 8 windows ETS and SARIMAX tie (MAE 497.5 vs 497.6), so the pre-agreed rule picks ETS. Their December levels differ (ETS 1,689/day, SARIMAX 1,890, gradient boosting 2,180), and ETS ignores holidays. **After seeing the backtest** we chose their average, so its score is somewhat optimistic.
 * **Significance** (paired bootstrap over scored days, 95% interval of the MAE difference):
   * The ensemble and ETS both beat lag 7 significantly, on both sets of windows (ETS −188 bikes/day [−303, −77] on the 8 windows).
-  * SARIMAX beats lag 7 significantly only after Thanksgiving; on the 8 windows its interval just crosses 0 [−394, +17].
-  * **The ensemble vs ETS is not significant** on either set ([−142, +24] and [−16, +36]).
-  * The day-level bootstrap ignores within-week correlation, so these intervals are, if anything, too narrow.
+  * SARIMAX beats lag 7 significantly only after Thanksgiving (8 windows: [−394, +17]). **The ensemble vs ETS is not significant** ([−142, +24] and [−16, +36]).
+  * The day-level bootstrap ignores within-week correlation, so these intervals are if anything too narrow.
 * **Bias:** lag 7 over-forecasts by 391 bikes/day on the 8 windows (+1,292 in Thanksgiving week, +245 elsewhere as autumn traffic falls) and under-forecasts by 276 after Thanksgiving. The ensemble's bias is +56.
 * **Holiday weeks:** inside Thanksgiving week the holiday-aware models cut error by 72–75% (SARIMAX 331, gradient boosting 363). ETS manages −13% and the ensemble −44%.
   → The ensemble suits 1–7 Dec only because it contains no holiday. **For holiday weeks, use SARIMAX.**
@@ -57,7 +55,15 @@
 | Sat 5 Dec | 1,389 | 1,036 – 1,741 | 734 – 2,039 | 1,987 |
 | Sun 6 Dec | 1,200 | 895 – 1,504 | 634 – 1,762 | 1,202 |
 | Mon 7 Dec | 1,887 | 1,407 – 2,364 | 997 – 2,769 | 1,777 |
-| **Week** | **12,528** | | | 10,772 |
+| **Week** | **12,528** | 9,344 – 15,699 (sum) | | 10,772 |
+
+**How to use this**
+* **Closures:** Sun 6 Dec (1,200, 80% upper 1,504) and Sat 5 Dec (1,389, upper 1,741) are the quietest days.
+* **Thu 3 Dec is a normal weekday** (~2,070), not the 765 that lag 7 copies from Thanksgiving: plan it like Tue/Wed.
+* **Capacity:** plan for the upper 80% bound (up to ~2,700/day Tue–Wed), not the point forecast.
+
+The weekly shape (Tue–Thu ~2,120/day; Mon −11%, Fri −20%) mirrors the midweek hybrid-work pattern in Task 1 chart 03 (Mon −16%, Fri −22%).
+**Why not "same week 2025 × 1.22" (16,513)?** The +22% compares 2026 with Jan–Nov 2025, mostly before the counter change, but Dec 2025 already includes the jump (Task 1), and late Nov 2026 ran 9% *below* 2025 (19–22 Nov). Last year's level with no growth (13,535) is inside our summed 80% band; 16,513 is above it.
 
 ![Forecast](figures/09_forecast_dec_2026.png)
 
@@ -68,18 +74,13 @@
 
 **Honest coverage test (leave one window out).** The December bands cover 71% / 86% of December days, against the 80% / 95% targets. Bands built from Oct–Nov errors would cover only 52% / 71%.
 
-**Accuracy vs precision.** Accuracy is how close the point forecast lands (MAE). Precision is how narrow the interval is.
-* A band of 0 – 10,000 bikes is always right but useless.
-* Bands built from calm October errors look precise but miss half of December days.
-* We report the narrowest bands that were close to honest in testing, and say plainly that they still under-cover.
+**Accuracy vs precision.** Accuracy is how close the point forecast lands (MAE); precision is how narrow the band is. A 0 – 10,000 band is always right but useless; bands from calm October errors look precise but miss half of December days. We report the narrowest bands that were close to honest in testing, and say they still under-cover.
 
 ## 5. Limitations and next steps
 
-* **No weather data:** the largest error source. One wet day can land 40–50% below forecast. → Add rain and temperature (observed for training, forecast for the horizon).
-* **Counter changes in 2025** (Task 1): the models forecast the counter's Total *as it now measures*. If December's measurement differs again, the forecast inherits that.
+* **No weather data:** the largest error source; one wet day can land 40–50% below forecast. → Add rain and temperature.
+* **Counter changes in 2025** (Task 1): we forecast Total *as the counter now measures*; a further change would carry into the forecast.
 * **Small evaluation:** 8 + 3 windows, an ensemble chosen post hoc, December bands from 21 days. → Backtest more Decembers (data back to 2012 exists outside the brief's window).
 * **Holidays:** only 3–4 examples each. → Switch models by week type: SARIMAX for holiday weeks, the ensemble otherwise.
 
-*Stretch: an hourly 168-hour forecast for the same week is in [`stretch_hourly.md`](stretch_hourly.md).*
-
-*Reproduce: `notebooks/02_forecast.ipynb` after notebook 01. Table: `reports/forecast_1_7_dec_2026.csv`. Decisions: `decisions.md`.*
+*Stretch: hourly 168-hour forecast in [`stretch_hourly.md`](stretch_hourly.md). Reproduce: `notebooks/02_forecast.ipynb` after notebook 01. Table: `reports/forecast_1_7_dec_2026.csv`. Decisions: `decisions.md`.*

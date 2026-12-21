@@ -19,6 +19,8 @@ Same 8 backtest windows, Total only, outage hours not scored (1,209 of 1,344 hou
 
 **Consistency with the daily forecast.** The hourly forecasts sum to 13,376 for the week, **+6.8%** vs the daily ensemble (+16% to +26% Tue–Thu, −7% to −15% Sat–Mon). At daily level the daily ensemble stays more accurate (436 vs 459), so **12,528 remains the official forecast**. The hourly forecast is for the shape of the day (peak 373 bikes at 8 AM on Wed 2 Dec).
 
+**How to use this:** put short closures in the lowest-traffic windows, midnight–6 AM (~18/h) or weekday 10 AM–3 PM (~80/h); avoid weekday 7–9 AM and 4–6 PM (~260/h at the peaks).
+
 ![Hourly forecast](figures/11_hourly_forecast_dec_2026.png)
 
 *Reproduce: `notebooks/03_hourly_forecast.ipynb` after notebooks 01 and 02. Table: `reports/forecast_hourly_1_7_dec_2026.csv`. Decisions: D38–D41 in `decisions.md`.*
